@@ -21,10 +21,13 @@ function hashString(str) {
   return Math.abs(hash);
 }
 
-function GhostSvg({ idKey, color, mood, isDj, isCheer }) {
+function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
   const gradBodyId = `ghost-body-${idKey}`;
-  const gradRimId = `ghost-rim-${idKey}`;
-  const gradGlossId = `ghost-gloss-${idKey}`;
+  const gradGlowId = `ghost-glow-${idKey}`;
+
+  // Poses de bracinhos fiéis à imagem de referência (um levantado, dois levantados, ou abertos)
+  const leftUp = isCheer || poseVariant === 0 || poseVariant === 2;
+  const rightUp = isCheer || poseVariant === 1 || poseVariant === 2;
 
   return (
     <svg
@@ -35,172 +38,99 @@ function GhostSvg({ idKey, color, mood, isDj, isCheer }) {
       aria-hidden="true"
     >
       <defs>
-        {/* Brilho 3D suave estilo vinyl/clay */}
-        <radialGradient id={gradBodyId} cx="36%" cy="24%" r="74%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.46" />
-          <stop offset="38%" stopColor="#ffffff" stopOpacity="0.08" />
-          <stop offset="72%" stopColor="#000000" stopOpacity="0.04" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.34" />
-        </radialGradient>
-        <linearGradient id={gradRimId} x1="40" y1="10" x2="40" y2="76" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
-          <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+        {/* Sombreamento 3D fosco/luminoso idêntico aos fantasmas da imagem */}
+        <radialGradient id={gradBodyId} cx="42%" cy="22%" r="76%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
+          <stop offset="42%" stopColor="#ffffff" stopOpacity="0.06" />
+          <stop offset="78%" stopColor="#000000" stopOpacity="0.08" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
-        </linearGradient>
-        <radialGradient id={gradGlossId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+        </radialGradient>
+        <radialGradient id={gradGlowId} cx="50%" cy="18%" r="48%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* Bracinhos fofos e rechonchudos integrados ao corpo */}
-      <g className={`ghost__arm ghost__arm--left${isCheer ? " is-raised" : ""}`}>
-        <path
-          d={
-            isCheer
-              ? "M20 44 C11 40, 6 31, 11 26 C15 22, 22 28, 24 36 Z"
-              : "M19 45 C10 47, 7 54, 12 58 C16 61, 22 56, 23 49 Z"
-          }
-          fill={color}
-        />
-        <path
-          d={
-            isCheer
-              ? "M20 44 C11 40, 6 31, 11 26 C15 22, 22 28, 24 36 Z"
-              : "M19 45 C10 47, 7 54, 12 58 C16 61, 22 56, 23 49 Z"
-          }
-          fill={`url(#${gradBodyId})`}
-        />
-      </g>
-      <g className={`ghost__arm ghost__arm--right${isCheer ? " is-raised" : ""}`}>
-        <path
-          d={
-            isCheer
-              ? "M60 44 C69 40, 74 31, 69 26 C65 22, 58 28, 56 36 Z"
-              : "M61 45 C70 47, 73 54, 68 58 C64 61, 58 56, 57 49 Z"
-          }
-          fill={color}
-        />
-        <path
-          d={
-            isCheer
-              ? "M60 44 C69 40, 74 31, 69 26 C65 22, 58 28, 56 36 Z"
-              : "M61 45 C70 47, 73 54, 68 58 C64 61, 58 56, 57 49 Z"
-          }
-          fill={`url(#${gradBodyId})`}
-        />
-      </g>
+      {/* Bracinhos minimalistas integrados ao corpo (sem contorno, mesma cor + gradiente) */}
+      {!isDj && (
+        <>
+          <path
+            className={`ghost__arm ghost__arm--left${leftUp ? " is-raised" : ""}`}
+            d={
+              leftUp
+                ? "M22 46 C14 43, 9 35, 13 31 C16 28, 22 33, 25 40 Z"
+                : "M21 47 C13 49, 10 55, 14 57 C17 59, 22 55, 24 50 Z"
+            }
+            fill={color}
+          />
+          <path
+            d={
+              leftUp
+                ? "M22 46 C14 43, 9 35, 13 31 C16 28, 22 33, 25 40 Z"
+                : "M21 47 C13 49, 10 55, 14 57 C17 59, 22 55, 24 50 Z"
+            }
+            fill={`url(#${gradBodyId})`}
+          />
+          <path
+            className={`ghost__arm ghost__arm--right${rightUp ? " is-raised" : ""}`}
+            d={
+              rightUp
+                ? "M58 46 C66 43, 71 35, 67 31 C64 28, 58 33, 55 40 Z"
+                : "M59 47 C67 49, 70 55, 66 57 C63 59, 58 55, 56 50 Z"
+            }
+            fill={color}
+          />
+          <path
+            d={
+              rightUp
+                ? "M58 46 C66 43, 71 35, 67 31 C64 28, 58 33, 55 40 Z"
+                : "M59 47 C67 49, 70 55, 66 57 C63 59, 58 55, 56 50 Z"
+            }
+            fill={`url(#${gradBodyId})`}
+          />
+        </>
+      )}
 
-      {/* Silhueta gordinha de sino com 3 ondas bem macias na base (igual ao mockup) */}
+      {/* Silhueta limpa de fantasminha de lençol/pera com base ondulada suave (igual à imagem) */}
       <path
-        d="M16 42 C16 22, 25 12, 40 12 C55 12, 64 22, 64 42 C64 55, 66 64, 63 70 C60 75, 54 75, 50 71 C47 68, 45 68, 43 71 C41 75, 39 75, 37 71 C35 68, 33 68, 30 71 C26 75, 20 75, 17 70 C14 64, 16 55, 16 42 Z"
+        d="M21 42 C21 22, 28 13, 40 13 C52 13, 59 22, 59 42 C59 54, 63 63, 61 68 C59 72, 54 71, 51 69 C48 67, 46 67, 44 70 C42 73, 38 73, 36 70 C34 67, 32 67, 29 69 C26 71, 21 72, 19 68 C17 63, 21 54, 21 42 Z"
         fill={color}
       />
       <path
-        d="M16 42 C16 22, 25 12, 40 12 C55 12, 64 22, 64 42 C64 55, 66 64, 63 70 C60 75, 54 75, 50 71 C47 68, 45 68, 43 71 C41 75, 39 75, 37 71 C35 68, 33 68, 30 71 C26 75, 20 75, 17 70 C14 64, 16 55, 16 42 Z"
+        d="M21 42 C21 22, 28 13, 40 13 C52 13, 59 22, 59 42 C59 54, 63 63, 61 68 C59 72, 54 71, 51 69 C48 67, 46 67, 44 70 C42 73, 38 73, 36 70 C34 67, 32 67, 29 69 C26 71, 21 72, 19 68 C17 63, 21 54, 21 42 Z"
         fill={`url(#${gradBodyId})`}
       />
-      <path
-        d="M16 42 C16 22, 25 12, 40 12 C55 12, 64 22, 64 42 C64 55, 66 64, 63 70 C60 75, 54 75, 50 71 C47 68, 45 68, 43 71 C41 75, 39 75, 37 71 C35 68, 33 68, 30 71 C26 75, 20 75, 17 70 C14 64, 16 55, 16 42 Z"
-        stroke={`url(#${gradRimId})`}
-        strokeWidth="1.2"
-      />
+      <ellipse cx="40" cy="24" rx="14" ry="9" fill={`url(#${gradGlowId})`} />
 
-      {/* Reflexo especular suave na testa */}
-      <ellipse
-        cx="31"
-        cy="24"
-        rx="11"
-        ry="6.5"
-        transform="rotate(-22 31 24)"
-        fill={`url(#${gradGlossId})`}
-      />
-
-      {/* Fone de ouvido branco encorpado para o DJ */}
+      {/* Fone de ouvido branco/prata liso pro DJ */}
       {isDj && (
         <g className="ghost__headphones">
           <path
-            d="M15 39 C15 19, 25 8, 40 8 C55 8, 65 19, 65 39"
-            stroke="#e8eaf2"
-            strokeWidth="5.2"
+            d="M19 39 C19 19, 27 9, 40 9 C53 9, 61 19, 61 39"
+            stroke="#e4e7f2"
+            strokeWidth="4.6"
             strokeLinecap="round"
           />
-          <path
-            d="M17 37 C17 19, 26 9.5, 40 9.5 C54 9.5, 63 19, 63 37"
-            stroke="#ffffff"
-            strokeWidth="2"
-            strokeLinecap="round"
-            opacity="0.85"
-          />
-          <rect x="9.5" y="32" width="9" height="17" rx="4.5" fill="#f2f3f8" stroke="#c8ccdc" strokeWidth="1" />
-          <rect x="61.5" y="32" width="9" height="17" rx="4.5" fill="#f2f3f8" stroke="#c8ccdc" strokeWidth="1" />
-          <rect x="16.5" y="34.5" width="3" height="12" rx="1.5" fill="#2c2e3e" />
-          <rect x="60.5" y="34.5" width="3" height="12" rx="1.5" fill="#2c2e3e" />
+          <rect x="14" y="32" width="7.5" height="16" rx="3.8" fill="#f1f3fa" />
+          <rect x="58.5" y="32" width="7.5" height="16" rx="3.8" fill="#f1f3fa" />
         </g>
       )}
 
-      {/* Bochechas rosadas fofas */}
-      {mood !== "afk" && mood !== "meh" && (
-        <g opacity="0.34">
-          <ellipse cx="25.5" cy="45.5" rx="4.5" ry="2.6" fill="#ff7eb6" />
-          <ellipse cx="54.5" cy="45.5" rx="4.5" ry="2.6" fill="#ff7eb6" />
-        </g>
-      )}
-
-      {/* Olhos e boquinha estilo mockup */}
-      {mood === "happy" ? (
-        <g>
-          <path
-            d="M27.5 40.5 C29.2 36.8, 33.3 36.8, 35 40.5"
-            stroke="#16161d"
-            strokeWidth="3.1"
-            strokeLinecap="round"
-          />
-          <path
-            d="M45 40.5 C46.7 36.8, 50.8 36.8, 52.5 40.5"
-            stroke="#16161d"
-            strokeWidth="3.1"
-            strokeLinecap="round"
-          />
-          <path
-            d="M35.5 46.5 Q40 53.5 44.5 46.5 Z"
-            fill="#16161d"
-          />
-          <path
-            d="M37.5 49.6 Q40 51.4 42.5 49.6"
-            stroke="#ff8fab"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-        </g>
-      ) : mood === "afk" ? (
-        <g stroke="#16161d" strokeWidth="2.6" strokeLinecap="round">
-          <path d="M28 40 C30 42.5, 33.5 42.5, 35.5 40" />
-          <path d="M44.5 40 C46.5 42.5, 50 42.5, 52 40" />
-          <circle cx="40" cy="48" r="2.2" fill="#16161d" stroke="none" opacity="0.65" />
+      {/* Dois olhinhos ovais verticais escuros minimalistas — sem boca e sem bochecha, igual à imagem */}
+      {mood === "afk" ? (
+        <g stroke="#14121d" strokeWidth="2.4" strokeLinecap="round">
+          <path d="M30 39 Q33 41.5 36 39" />
+          <path d="M44 39 Q47 41.5 50 39" />
         </g>
       ) : mood === "meh" ? (
-        <g stroke="#16161d" strokeWidth="2.8" strokeLinecap="round">
-          <line x1="28" y1="39.5" x2="35" y2="41" />
-          <line x1="52" y1="39.5" x2="45" y2="41" />
-          <line x1="36" y1="49" x2="44" y2="49" strokeWidth="2.4" />
+        <g stroke="#14121d" strokeWidth="2.6" strokeLinecap="round">
+          <line x1="30" y1="38" x2="36" y2="39.5" />
+          <line x1="50" y1="38" x2="44" y2="39.5" />
         </g>
       ) : (
         <g className="ghost__eyes">
-          <ellipse cx="31.5" cy="39.5" rx="3.9" ry="4.5" fill="#16161d" />
-          <ellipse cx="48.5" cy="39.5" rx="3.9" ry="4.5" fill="#16161d" />
-          {/* Brilho duplo nos olhos */}
-          <circle cx="30.2" cy="37.8" r="1.5" fill="#ffffff" />
-          <circle cx="32.7" cy="41.2" r="0.8" fill="#ffffff" opacity="0.8" />
-          <circle cx="47.2" cy="37.8" r="1.5" fill="#ffffff" />
-          <circle cx="49.7" cy="41.2" r="0.8" fill="#ffffff" opacity="0.8" />
-          {/* Sorrisinho discreto */}
-          <path
-            d="M36.8 46.8 Q40 49.8 43.2 46.8"
-            stroke="#16161d"
-            strokeWidth="2.3"
-            strokeLinecap="round"
-          />
+          <ellipse cx="34" cy="38.5" rx="2.7" ry="5.1" fill="#14121d" />
+          <ellipse cx="46" cy="38.5" rx="2.7" ry="5.1" fill="#14121d" />
         </g>
       )}
     </svg>
@@ -313,6 +243,7 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
             mood={mood}
             isDj={isDj}
             isCheer={isCheer}
+            poseVariant={hash % 4}
           />
         </div>
         <span className="ghost__shadow" />

@@ -2993,36 +2993,36 @@
   background: radial-gradient(circle at 50% 42%, #131524 0%, #08090f 78%);
 }
 
-/* Canvas 16:9 travado na proporção exata de /stage-bg.jpg */
+/* Canvas 3:2 travado na proporção exata de /stage-bg.jpg (1248x832) */
 .stage-canvas {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 3 / 2;
   max-height: 100%;
-  max-width: calc(100% * 1);
+  max-width: 100%;
   background: url("/stage-bg.jpg") center / 100% 100% no-repeat;
   overflow: hidden;
   container-type: inline-size;
 }
 
-/* Garante que em telas ultrawide o canvas 16:9 respeite a altura disponível */
+/* Garante que em telas ultrawide o canvas 3:2 respeite a altura disponível */
 @supports (width: min(100%, 100%)) {
   .stage-canvas {
-    width: min(100%, calc((100svh - 104px) * 16 / 9));
+    width: min(100%, calc((100svh - 104px) * 3 / 2));
   }
 }
 
-/* Telão do YouTube encaixado exatamente dentro da moldura metálica da arte */
+/* Telão do YouTube encaixado exatamente dentro da moldura arredondada da arte */
 .stage-canvas__screen {
   position: absolute;
-  left: 28.4%;
-  top: 18.2%;
-  width: 43.2%;
-  height: 36.2%;
+  left: 32%;
+  top: 10.2%;
+  width: 36%;
+  height: 31.4%;
   z-index: 5;
-  border-radius: 4px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #050508;
+  background: #07070c;
 }
 .stage-canvas__screen .player {
   width: 100%;
@@ -3037,22 +3037,22 @@
   transition: opacity 0.25s ease;
 }
 
-/* DJ Ghost posicionado abaixo do telão e atrás da mesa de DJ ilustrada */
+/* DJ Ghost posicionado no espaço amplo entre o telão e a mesa hexagonal */
 .stage-canvas__dj {
   position: absolute;
   left: 50%;
-  top: 53.2%;
+  top: 44.6%;
   transform: translateX(-50%);
   z-index: 4;
   pointer-events: none;
 }
 .stage-canvas__dj .ghost--dj {
-  width: clamp(46px, 5.8cqw, 66px);
+  width: clamp(54px, 7.6cqw, 86px);
 }
 .stage-canvas__dj .ghost__body {
-  width: clamp(44px, 5.5cqw, 62px);
-  height: clamp(44px, 5.6cqw, 64px);
-  clip-path: inset(0 0 26% 0);
+  width: clamp(54px, 7.6cqw, 86px);
+  height: clamp(58px, 8cqw, 90px);
+  clip-path: inset(0 0 18% 0);
 }
 .stage-canvas__dj .ghost__shadow,
 .stage-canvas__dj .ghost__name {
@@ -3065,7 +3065,7 @@
   left: 3%;
   right: 3%;
   bottom: 2.5%;
-  height: 34%;
+  height: 30%;
   z-index: 5;
   display: flex;
   flex-direction: column;
