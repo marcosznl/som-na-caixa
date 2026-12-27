@@ -1,7 +1,6 @@
 import { socket } from "../socket";
 
-// Curti / não curti e voto pra pular a música atual. Clicar de novo desfaz o
-// voto. O DJ não vota na própria música (ele tem o botão de pular direto).
+// Curti / Meh e voto pra pular a música atual. Clicar de novo desfaz o voto.
 export default function VoteBar({ currentTrack, myId }) {
   const { up, down, skip, skipNeeded, djId } = currentTrack;
   const isDj = djId === myId;
@@ -13,20 +12,20 @@ export default function VoteBar({ currentTrack, myId }) {
   return (
     <div className="vote-bar">
       <button
-        className={`vote-bar__btn${up.includes(myId) ? " is-active" : ""}`}
+        className={`vote-bar__btn vote-bar__btn--up${up.includes(myId) ? " is-active" : ""}`}
         onClick={() => vote("up")}
         disabled={isDj}
         title={isDj ? "Você é o DJ dessa música" : "Curti"}
       >
-        👍 <span>{up.length}</span>
+        Curti <span>{up.length}</span>
       </button>
       <button
-        className={`vote-bar__btn${down.includes(myId) ? " is-active" : ""}`}
+        className={`vote-bar__btn vote-bar__btn--down${down.includes(myId) ? " is-active" : ""}`}
         onClick={() => vote("down")}
         disabled={isDj}
         title={isDj ? "Você é o DJ dessa música" : "Não curti"}
       >
-        👎 <span>{down.length}</span>
+        Meh <span>{down.length}</span>
       </button>
       {!isDj && (
         <button
@@ -34,7 +33,7 @@ export default function VoteBar({ currentTrack, myId }) {
           onClick={() => vote("skip")}
           title="A música é pulada quando metade de quem está ouvindo votar"
         >
-          ⏭ Pular <span>{skip.length}/{skipNeeded}</span>
+          Pular <span>{skip.length}/{skipNeeded}</span>
         </button>
       )}
     </div>

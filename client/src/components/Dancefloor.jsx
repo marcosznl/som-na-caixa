@@ -222,47 +222,28 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
   }
 
   return (
-    <div className={`stage-floor${isPlaying ? " is-playing" : ""}`}>
-      <div className="dancefloor__booth">
-        {currentDj ? (
-          renderGhost(currentDj, { isDj: true })
-        ) : (
-          <div className="dancefloor__booth-empty">Cabine livre</div>
-        )}
-        <div className="dancefloor__deck" aria-hidden="true">
-          <div className="dancefloor__deck-top">
-            <span className="dancefloor__deck-platter" />
-            <span className="dancefloor__deck-mixer">
-              <span className="dancefloor__deck-bars">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-            </span>
-            <span className="dancefloor__deck-platter" />
-          </div>
-          <div className="dancefloor__deck-front">
-            <span className="dancefloor__deck-led" />
-          </div>
+    <>
+      {/* DJ posicionado exatamente atrás da mesa ilustrada no palco */}
+      <div className="stage-canvas__dj">
+        {currentDj && renderGhost(currentDj, { isDj: true })}
+      </div>
+
+      {/* Pista de fantasminhas dançando sobre o piso 3D */}
+      <div className={`stage-canvas__crowd${isPlaying ? " is-playing" : ""}`}>
+        <div className={`dancefloor__crowd dancefloor__crowd--rows-${rows.length}`}>
+          {rows.map((row, rowIdx) => (
+            <div
+              key={rowIdx}
+              className={`dancefloor__row dancefloor__row--depth-${rows.length - 1 - rowIdx}`}
+            >
+              {row.map((user) => renderGhost(user))}
+            </div>
+          ))}
         </div>
+        {overflowCount > 0 && (
+          <span className="dancefloor__overflow">+{overflowCount} na pista</span>
+        )}
       </div>
-
-      <div className={`dancefloor__crowd dancefloor__crowd--rows-${rows.length}`}>
-        {rows.map((row, rowIdx) => (
-          <div
-            key={rowIdx}
-            className={`dancefloor__row dancefloor__row--depth-${rows.length - 1 - rowIdx}`}
-          >
-            {row.map((user) => renderGhost(user))}
-          </div>
-        ))}
-      </div>
-
-      {overflowCount > 0 && (
-        <span className="dancefloor__overflow">+{overflowCount} na pista</span>
-      )}
-    </div>
+    </>
   );
 }
