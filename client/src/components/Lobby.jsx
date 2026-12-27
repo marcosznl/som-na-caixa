@@ -42,7 +42,7 @@ export default function Lobby({
     <div className="join-screen">
       <ThemeToggle />
       <div className="join-screen__card lobby">
-        <h1>Som na Caixa 🎧</h1>
+        <h1>Som na Caixa</h1>
         <p>Escolha um nome, crie uma sala ou entre em uma que já está aberta.</p>
 
         <input

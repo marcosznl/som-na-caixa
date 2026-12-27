@@ -4,9 +4,9 @@ import { socket } from "../socket";
 import { isSoundEnabled, setSoundEnabled } from "../sound";
 
 const STATUS_OPTIONS = [
-  { id: "listening", icon: "🎧", label: "Ouvindo" },
-  { id: "vibing", icon: "🔥", label: "Na pista" },
-  { id: "afk", icon: "☕", label: "AFK" },
+  { id: "listening", label: "Ouvindo" },
+  { id: "vibing", label: "Na pista" },
+  { id: "afk", label: "AFK" },
 ];
 
 const STATUS_MAP = Object.fromEntries(STATUS_OPTIONS.map((s) => [s.id, s]));
@@ -74,7 +74,7 @@ export default function UsersPopover({ users, booth, currentDjId, hostId, myId }
                   className={`users-popover__status-btn${myStatus === opt.id ? " is-active" : ""}`}
                   onClick={() => handleStatusChange(opt.id)}
                 >
-                  {opt.icon} {opt.label}
+                  {opt.label}
                 </button>
               ))}
             </div>
@@ -83,7 +83,7 @@ export default function UsersPopover({ users, booth, currentDjId, hostId, myId }
               className="users-popover__sound-btn"
               onClick={handleToggleSound}
             >
-              {soundOn ? "🔔 Alertas sonoros: Ligados" : "🔕 Alertas sonoros: Desligados"}
+              {soundOn ? "Alertas sonoros: Ligados" : "Alertas sonoros: Desligados"}
             </button>
           </div>
 
@@ -105,12 +105,12 @@ export default function UsersPopover({ users, booth, currentDjId, hostId, myId }
                   </span>
                   <div className="users-popover__meta">
                     <span className="users-popover__name" style={{ color }}>
-                      {isHost ? "👑 " : ""}
                       {user.name}
                       {user.id === myId ? " (você)" : ""}
                     </span>
                     <span className="users-popover__status-label">
-                      {st.icon} {st.label}
+                      {st.label}
+                      {isHost ? " · Anfitrião" : ""}
                     </span>
                   </div>
                   {isDj ? (

@@ -165,7 +165,7 @@ export default function Chat({ messages, height, users, myId }) {
 
                 {message.poll ? (
                   <div className="chat__poll">
-                    <div className="chat__poll-question">📊 {message.poll.question}</div>
+                    <div className="chat__poll-question">{message.poll.question}</div>
                     {(() => {
                       const totalVotes = message.poll.options.reduce(
                         (sum, opt) => sum + opt.votes.length,

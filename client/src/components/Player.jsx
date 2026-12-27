@@ -220,7 +220,7 @@ export default function Player({ currentTrack, isCurrentDj }) {
               onClick={() => setCompactMode((prev) => !prev)}
               title="Alternar entre vídeo completo e modo só áudio"
             >
-              {compactMode ? "🎬 Vídeo" : "🎵 Só áudio"}
+              {compactMode ? "Mostrar vídeo" : "Só áudio"}
             </button>
             <button
               type="button"
@@ -228,7 +228,7 @@ export default function Player({ currentTrack, isCurrentDj }) {
               onClick={handleResync}
               title="Sincronizar com o tempo exato da sala"
             >
-              ↻ Sincronizar
+              Sincronizar
             </button>
           </div>
         </div>
