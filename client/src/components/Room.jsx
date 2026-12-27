@@ -8,7 +8,7 @@ import ProgressBar from "./ProgressBar";
 import VoteBar from "./VoteBar";
 import InviteButton from "./InviteButton";
 import UsersPopover from "./UsersPopover";
-import { nameToColor, initialOf } from "../nameColor";
+import Dancefloor from "./Dancefloor";
 import { playTurnChime } from "../sound";
 
 export default function Room({ roomState, myId, onLeave }) {
@@ -28,9 +28,9 @@ export default function Room({ roomState, myId, onLeave }) {
   const isInBooth = booth.some((user) => user.id === myId);
   const needsFirstSong = isCurrentDj && !currentTrack && myQueue.length === 0;
 
-  // Mede todo o bloco superior (player + barra de progresso + votos) para que
-  // o Chat tenha exatamente a mesma altura e "Fila de DJs" fique alinhada
-  // horizontalmente com "Já tocou aqui".
+  // Mede todo o bloco superior (player + barra de progresso + votos + pista)
+  // para que o Chat tenha exatamente a mesma altura e "Fila de DJs" fique
+  // alinhada horizontalmente com "Já tocou aqui".
   const topStageRef = useRef(null);
   const [stageHeight, setStageHeight] = useState(null);
 
@@ -64,13 +64,6 @@ export default function Room({ roomState, myId, onLeave }) {
       document.title = "Som na Caixa";
     };
   }, []);
-
-  // Pessoas que deram 👍 na música atual ("Curtindo agora").
-  const vibingUsers = currentTrack
-    ? currentTrack.up
-        .map((id) => users.find((u) => u.id === id))
-        .filter(Boolean)
-    : [];
 
   return (
     <div className="room">
@@ -107,33 +100,13 @@ export default function Room({ roomState, myId, onLeave }) {
                 <VoteBar currentTrack={currentTrack} myId={myId} />
               </div>
             )}
-            {vibingUsers.length > 0 && (
-              <div className="vibing-bar">
-                <span className="vibing-bar__label">Curtindo agora</span>
-                <div className="vibing-bar__avatars">
-                  {vibingUsers.map((user) => {
-                    const color = nameToColor(user.name);
-                    return (
-                      <span
-                        key={user.id}
-                        className="vibing-bar__chip"
-                        title={user.name}
-                      >
-                        <span
-                          className="vibing-bar__avatar"
-                          style={{ background: color }}
-                        >
-                          {initialOf(user.name)}
-                        </span>
-                        <span className="vibing-bar__name" style={{ color }}>
-                          {user.name}
-                        </span>
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <Dancefloor
+              users={users}
+              currentDjId={currentDjId}
+              currentTrack={currentTrack}
+              chatHistory={chatHistory}
+              myId={myId}
+            />
           </div>
           <DjBooth
             booth={booth}

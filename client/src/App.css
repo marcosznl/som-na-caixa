@@ -1855,3 +1855,363 @@
 .dj-booth__kick-btn {
   margin-left: auto;
 }
+
+/* Pista de fantasminhas dançando (estilo plug.dj minimalista) */
+.dancefloor {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm), var(--highlight-top);
+  overflow: hidden;
+}
+.dancefloor__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.dancefloor.is-collapsed .dancefloor__topbar {
+  border-bottom: none;
+}
+.dancefloor__label {
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+.dancefloor__toggle {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.dancefloor__toggle:hover {
+  color: var(--text-h);
+  background: var(--surface-secondary);
+}
+
+.dancefloor__scene {
+  position: relative;
+  padding: 16px 18px 14px;
+  min-height: 176px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  background:
+    radial-gradient(280px 150px at 50% 8%, color-mix(in srgb, var(--stage-accent) 26%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(16, 16, 22, 0.92) 0%, rgba(10, 10, 15, 0.98) 100%);
+  overflow: hidden;
+}
+
+/* Grade de piso em perspectiva */
+.dancefloor__grid {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -14px;
+  height: 118px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 36px 22px;
+  transform: perspective(260px) rotateX(56deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+}
+
+.dancefloor__spotlight {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  width: 240px;
+  height: 160px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--stage-accent) 30%, transparent), transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+}
+.dancefloor.is-playing .dancefloor__spotlight {
+  opacity: 0.95;
+  animation: stage-pulse 2.2s ease-in-out infinite;
+}
+@keyframes stage-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.78; }
+  50% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+}
+
+/* Cabine do DJ */
+.dancefloor__booth {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 2px;
+}
+.dancefloor__booth-empty {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.48);
+  padding: 12px 0 6px;
+}
+.dancefloor__deck {
+  width: 116px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(44, 44, 54, 0.96), rgba(24, 24, 30, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--stage-accent) 32%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 10px;
+}
+.dancefloor__deck-wheel {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.dancefloor__deck-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 8px;
+}
+.dancefloor__deck-bars i {
+  display: block;
+  width: 2.5px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--stage-accent);
+}
+.dancefloor.is-playing .dancefloor__deck-bars i {
+  animation: equalizer-bounce 0.75s ease-in-out infinite;
+}
+.dancefloor.is-playing .dancefloor__deck-bars i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dancefloor.is-playing .dancefloor__deck-bars i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Fileiras de profundidade da pista */
+.dancefloor__crowd {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dancefloor__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+}
+.dancefloor__row--depth-2 {
+  transform: scale(0.84);
+  opacity: 0.9;
+  margin-bottom: -6px;
+}
+.dancefloor__row--depth-1 {
+  transform: scale(0.92);
+  margin-bottom: -4px;
+}
+.dancefloor__crowd--rows-3 .dancefloor__row {
+  gap: 10px;
+}
+
+/* Fantasminha individual */
+.ghost {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 58px;
+  transition: opacity 0.3s ease;
+}
+.ghost--dj {
+  width: 62px;
+}
+.ghost--afk {
+  opacity: 0.46;
+}
+.ghost__body {
+  width: 46px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+.ghost--dj .ghost__body {
+  width: 50px;
+  height: 54px;
+}
+.ghost__svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--ghost-color) 36%, transparent));
+}
+.ghost--hyped .ghost__svg {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ghost-color) 75%, transparent));
+}
+.ghost__shadow {
+  width: 30px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ghost-color) 45%, rgba(0, 0, 0, 0.7)), transparent 72%);
+}
+.ghost__name {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(245, 245, 247, 0.88);
+  max-width: 66px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+.ghost--me .ghost__name {
+  color: #ffffff;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--ghost-color) 80%, transparent);
+}
+
+/* Balãozinho de fala do chat sobre o fantasminha */
+.ghost__bubble {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  max-width: 150px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  background: rgba(28, 28, 32, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f5f5f7;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  animation: ghost-bubble-in 0.22s var(--ease);
+}
+@keyframes ghost-bubble-in {
+  from { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.dancefloor__overflow {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 6;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(28, 28, 32, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(245, 245, 247, 0.82);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 6 estilos de dança diferentes + flutuação idle */
+.dance-idle {
+  animation: ghost-idle 2.8s ease-in-out var(--dance-delay) infinite;
+}
+.dance-hop {
+  animation: ghost-hop var(--dance-duration) cubic-bezier(0.35, 0.1, 0.35, 1) var(--dance-delay) infinite;
+}
+.dance-sway {
+  animation: ghost-sway var(--dance-duration) ease-in-out var(--dance-delay) infinite;
+}
+.dance-spin {
+  animation: ghost-spin calc(var(--dance-duration) * 1.45) ease-in-out var(--dance-delay) infinite;
+}
+.dance-bass {
+  animation: ghost-bass calc(var(--dance-duration) * 0.8) ease-in-out var(--dance-delay) infinite;
+}
+.dance-cheer {
+  animation: ghost-cheer var(--dance-duration) ease-in-out var(--dance-delay) infinite;
+}
+.dance-float {
+  animation: ghost-float calc(var(--dance-duration) * 1.35) ease-in-out var(--dance-delay) infinite;
+}
+
+@keyframes ghost-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes ghost-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20% { transform: translateY(2px) scale(1.07, 0.92); }
+  55% { transform: translateY(-13px) scale(0.95, 1.07); }
+  80% { transform: translateY(-2px) scale(1.02, 0.98); }
+}
+@keyframes ghost-sway {
+  0%, 100% { transform: translateX(-4px) rotate(-9deg) translateY(0); }
+  25% { transform: translateX(0) rotate(0deg) translateY(-6px); }
+  50% { transform: translateX(4px) rotate(9deg) translateY(0); }
+  75% { transform: translateX(0) rotate(0deg) translateY(-6px); }
+}
+@keyframes ghost-spin {
+  0%, 100% { transform: translateY(0) rotateY(0deg); }
+  35% { transform: translateY(-8px) rotateY(180deg); }
+  70% { transform: translateY(-4px) rotateY(360deg); }
+}
+@keyframes ghost-bass {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(3px) scale(1.13, 0.87); }
+  65% { transform: translateY(-7px) scale(0.94, 1.08); }
+}
+@keyframes ghost-cheer {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  30% { transform: translateY(-10px) rotate(5deg); }
+  60% { transform: translateY(-3px) rotate(-5deg); }
+  85% { transform: translateY(-8px) rotate(4deg); }
+}
+@keyframes ghost-float {
+  0%, 100% { transform: translateY(0) translateX(-3px) rotate(-3deg); }
+  50% { transform: translateY(-10px) translateX(3px) rotate(3deg); }
+}
+
+@media (max-width: 720px) {
+  .dancefloor__scene {
+    min-height: 150px;
+    padding: 12px 10px 10px;
+  }
+  .ghost {
+    width: 48px;
+  }
+  .ghost__body {
+    width: 38px;
+    height: 42px;
+  }
+}
