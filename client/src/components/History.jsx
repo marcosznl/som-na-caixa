@@ -62,7 +62,7 @@ export default function History({ history, currentTrack, isInBooth }) {
             className={`history__tab${tab === "scores" ? " is-active" : ""}`}
             onClick={() => setTab("scores")}
           >
-            🏆 Placar
+            Placar
           </button>
         </div>
       </div>
@@ -123,9 +123,7 @@ export default function History({ history, currentTrack, isInBooth }) {
                 <ol className="leaderboard__list">
                   {leaderboard.topDjs.map((dj, idx) => (
                     <li key={dj.djName} className="leaderboard__row">
-                      <span className="leaderboard__rank">
-                        {idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`}
-                      </span>
+                      <span className="leaderboard__rank">{idx + 1}.</span>
                       <span className="leaderboard__name" style={{ color: nameToColor(dj.djName) }}>
                         {dj.djName}
                       </span>

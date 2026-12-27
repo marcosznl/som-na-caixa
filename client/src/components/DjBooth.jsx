@@ -79,7 +79,7 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
         <div className={`dj-booth__submit${needsFirstSong ? " dj-booth__submit--alert" : ""}`}>
           <p>
             {needsFirstSong
-              ? "🎤 É a sua vez! Adicione uma música pra começar a tocar:"
+              ? "É a sua vez! Adicione uma música pra começar a tocar:"
               : "Adicione quantas músicas quiser à sua fila (ou cole uma playlist do YouTube):"}
           </p>
           <SongPicker />
@@ -117,7 +117,7 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
               className="dj-booth__playlists-toggle"
               onClick={() => setShowPlaylists((prev) => !prev)}
             >
-              <span>📚 Minhas playlists ({playlists.length})</span>
+              <span>Minhas playlists ({playlists.length})</span>
               <span>{showPlaylists ? "▴" : "▾"}</span>
             </button>
 
@@ -193,7 +193,7 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
           </span>
           {canSkipCurrent && (
             <button className="btn btn--ghost btn--small" onClick={() => socket.emit("track:skip")}>
-              {currentTrack.djId === myId ? "Pular minha música" : "👑 Pular música"}
+              {currentTrack.djId === myId ? "Pular minha música" : "Pular música"}
             </button>
           )}
         </div>
@@ -205,8 +205,8 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
           <li key={user.id} className={user.id === currentDjId ? "is-playing" : ""}>
             <span className="dj-booth__list-info">
               {user.id === currentDjId ? <Equalizer /> : `${index + 1}. `}
-              {user.id === hostId ? "👑 " : ""}
               <span style={{ color: nameToColor(user.name) }}>{user.name}</span>
+              {user.id === hostId ? " · Anfitrião" : ""}
               {user.id === myId ? " (você)" : ""}
               {user.queueLength > 0 ? ` — ${user.queueLength} na fila` : ""}
             </span>
