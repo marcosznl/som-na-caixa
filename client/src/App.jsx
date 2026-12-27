@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { socket } from "./socket";
+import { syncClock } from "./clock";
 import { getStoredIcon } from "./icons";
 import { getStoredName, storeName } from "./storedName";
+import { storeQueue } from "./storedQueue";
 import Lobby from "./components/Lobby";
 import Room from "./components/Room";
 import "./App.css";
@@ -9,6 +11,7 @@ import "./App.css";
 const EMPTY_ROOM_STATE = {
   roomId: null,
   roomName: "",
+  isPrivate: false,
   users: [],
   booth: [],
   currentDjId: null,
@@ -41,6 +44,8 @@ export default function App() {
   // navegador pra próxima visita.
   const [name, setName] = useState(getStoredName);
   const [inviteRoomId, setInviteRoomId] = useState(readInviteFromUrl);
+  const [peekedInviteRoom, setPeekedInviteRoom] = useState(null);
+  const [peekedInviteId, setPeekedInviteId] = useState(null);
   const [inRoom, setInRoom] = useState(false);
   const [notice, setNotice] = useState("");
   const [reconnecting, setReconnecting] = useState(false);
@@ -59,8 +64,8 @@ export default function App() {
       setRoomState(EMPTY_ROOM_STATE);
       setNotice("Conexão perdida com o servidor. Entre na sala novamente.");
     }
-    function handleEntered({ roomId, roomName }) {
-      merge({ roomId, roomName });
+    function handleEntered({ roomId, roomName, isPrivate }) {
+      merge({ roomId, roomName, isPrivate: Boolean(isPrivate) });
     }
     function handleState(state) {
       merge(state);
@@ -84,6 +89,7 @@ export default function App() {
       merge({ playHistory });
     }
     function handleQueue(myQueue) {
+      if (myQueue.length > 0) storeQueue(myQueue);
       merge({ myQueue });
     }
     function handleLobbySync(nextRooms) {
@@ -105,6 +111,7 @@ export default function App() {
     function handleConnect() {
       clearTimeout(reconnectTimeoutRef.current);
       setReconnecting(false);
+      syncClock(socket);
       // Reconectou, mas o servidor não reconheceu a conexão antiga (passou do
       // prazo de recuperação ou o servidor reiniciou): a sala se perdeu,
       // então volta pra página inicial.
@@ -134,6 +141,25 @@ export default function App() {
     };
   }, []);
 
+  // Consulta o servidor sobre o link de convite (?sala=...) — necessário
+  // principalmente para salas privadas, que não aparecem no lobby público.
+  const publicInviteMatch = inviteRoomId ? rooms.find((room) => room.id === inviteRoomId) : null;
+  const invitedRoom = publicInviteMatch ?? (peekedInviteId === inviteRoomId ? peekedInviteRoom : null);
+  const inviteChecked = !inviteRoomId || Boolean(publicInviteMatch) || peekedInviteId === inviteRoomId;
+
+  useEffect(() => {
+    if (!inviteRoomId || !roomsLoaded || inRoom || publicInviteMatch) return;
+    let active = true;
+    socket.emit("room:peek", { roomId: inviteRoomId }, (response) => {
+      if (!active) return;
+      setPeekedInviteRoom(response?.room ?? null);
+      setPeekedInviteId(inviteRoomId);
+    });
+    return () => {
+      active = false;
+    };
+  }, [inviteRoomId, roomsLoaded, inRoom, publicInviteMatch]);
+
   // Usado tanto pra criar uma sala nova quanto pra entrar numa que já existe.
   // Devolve a mensagem de erro (ou null) pro Lobby mostrar.
   function enterRoom(event, payload) {
@@ -148,6 +174,7 @@ export default function App() {
         storeName(trimmedName);
         setUrlRoom(response.roomId);
         setInviteRoomId(null);
+        setPeekedInviteRoom(null);
         inRoomRef.current = true;
         setInRoom(true);
         resolve(null);
@@ -179,12 +206,15 @@ export default function App() {
           rooms={rooms}
           roomsLoaded={roomsLoaded}
           inviteRoomId={inviteRoomId}
+          invitedRoom={invitedRoom}
+          inviteChecked={inviteChecked}
           onDismissInvite={() => {
             setInviteRoomId(null);
+            setPeekedInviteRoom(null);
             setUrlRoom(null);
           }}
           notice={notice}
-          onCreate={(roomName) => enterRoom("room:create", { roomName })}
+          onCreate={(roomName, isPrivate) => enterRoom("room:create", { roomName, isPrivate })}
           onJoin={(roomId) => enterRoom("room:join", { roomId })}
         />
       )}

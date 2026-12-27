@@ -27,8 +27,8 @@ import {
   serializeState,
   serializeUsers,
 } from "./roomState.js";
-import { extractYoutubeId } from "./youtube.js";
-import { searchYoutube, fetchVideoDuration } from "./youtubeSearch.js";
+import { extractYoutubeId, extractPlaylistId } from "./youtube.js";
+import { searchYoutube, fetchVideoDuration, fetchPlaylistItems } from "./youtubeSearch.js";
 import { takeToken, createIpLimiter } from "./rateLimit.js";
 
 // Busca o título do vídeo via oEmbed público do YouTube (sem precisar de API key).
@@ -170,12 +170,14 @@ const pendingDisconnects = new Map(); // socketId -> timeout
 const DISCONNECT_GRACE_MS = 20 * 1000;
 
 function listRooms() {
-  return Array.from(rooms.values()).map((room) => ({
-    id: room.id,
-    name: room.name,
-    userCount: room.state.users.size,
-    currentTrackTitle: room.state.currentTrack?.title ?? null,
-  }));
+  return Array.from(rooms.values())
+    .filter((room) => !room.isPrivate)
+    .map((room) => ({
+      id: room.id,
+      name: room.name,
+      userCount: room.state.users.size,
+      currentTrackTitle: room.state.currentTrack?.title ?? null,
+    }));
 }
 
 function broadcastLobby() {
@@ -224,7 +226,11 @@ function postSystem(room, kind, text) {
 // Tudo de uma vez pra quem acabou de entrar (ou voltou de uma queda e pode
 // ter perdido alguma atualização).
 function sendSnapshot(socket, room) {
-  socket.emit("room:entered", { roomId: room.id, roomName: room.name });
+  socket.emit("room:entered", {
+    roomId: room.id,
+    roomName: room.name,
+    isPrivate: Boolean(room.isPrivate),
+  });
   socket.emit("users:sync", serializeUsers(room.state));
   socket.emit("chat:sync", room.state.chatHistory);
   socket.emit("history:sync", room.state.playHistory);
@@ -398,7 +404,32 @@ io.on("connection", (socket) => {
     socket.data.icon = isValidIcon(icon) ? icon : null;
   }
 
-  socket.on("room:create", ({ roomName, name: rawName, icon } = {}, ack) => {
+  // Sincronização de relógio: permite que o cliente calcule o deslocamento
+  // (clock skew) entre o relógio local e o servidor.
+  socket.on("clock:ping", (ack) => {
+    ack?.({ serverNow: Date.now() });
+  });
+
+  // Consulta metadados de uma sala por ID (usado por links de convite,
+  // inclusive para salas privadas que não aparecem no lobby).
+  socket.on("room:peek", ({ roomId } = {}, ack) => {
+    const room = rooms.get(roomId);
+    if (!room) {
+      ack?.({ room: null });
+      return;
+    }
+    ack?.({
+      room: {
+        id: room.id,
+        name: room.name,
+        userCount: room.state.users.size,
+        currentTrackTitle: room.state.currentTrack?.title ?? null,
+        isPrivate: Boolean(room.isPrivate),
+      },
+    });
+  });
+
+  socket.on("room:create", ({ roomName, name: rawName, icon, isPrivate } = {}, ack) => {
     const name = cleanName(roomName, MAX_ROOM_NAME_LENGTH);
     const userName = cleanName(rawName, MAX_NAME_LENGTH);
     if (!userName) {
@@ -425,7 +456,13 @@ io.on("connection", (socket) => {
       return;
     }
     setIdentity(userName, icon);
-    const room = { id: nanoid(8), name, state: createRoomState(), safetyTimeout: null };
+    const room = {
+      id: nanoid(8),
+      name,
+      isPrivate: Boolean(isPrivate),
+      state: createRoomState(),
+      safetyTimeout: null,
+    };
     rooms.set(room.id, room);
     enterRoom(socket, room);
     ack?.({ roomId: room.id });
@@ -519,6 +556,42 @@ io.on("connection", (socket) => {
       ack?.({ error: TOO_FAST });
       return;
     }
+
+    // Se colaram um link de playlist do YouTube, importa os itens da playlist.
+    const playlistId = !videoId && typeof url === "string" ? extractPlaylistId(url) : null;
+    if (playlistId) {
+      let items;
+      try {
+        items = await fetchPlaylistItems(playlistId, YOUTUBE_API_KEY, 20);
+      } catch (err) {
+        ack?.({ error: err.message });
+        return;
+      }
+      if (getRoomOf(socket.id) !== room || !room.state.booth.includes(socket.id)) {
+        ack?.({ error: "Entre na fila de DJs antes de adicionar músicas." });
+        return;
+      }
+      if (items.length === 0) {
+        ack?.({ error: "Nenhum vídeo disponível encontrado nessa playlist." });
+        return;
+      }
+      let addedCount = 0;
+      for (const item of items) {
+        if (!addToQueue(room.state, socket.id, { videoId: item.videoId, title: item.title.slice(0, 200) })) {
+          break;
+        }
+        addedCount += 1;
+      }
+      if (addedCount === 0) {
+        ack?.({ error: "Sua fila já está cheia." });
+        return;
+      }
+      sendQueue(room, socket.id);
+      if (!tryPlayNextIfIdle(room)) broadcastState(room);
+      ack?.({ ok: true, addedCount });
+      return;
+    }
+
     const resolvedId = (typeof videoId === "string" && extractYoutubeId(videoId)) || extractYoutubeId(url);
     if (!resolvedId) {
       ack?.({ error: "Link do YouTube inválido." });
@@ -543,6 +616,40 @@ io.on("connection", (socket) => {
     // caso seja a vez dele e ninguém esteja tocando
     if (!tryPlayNextIfIdle(room)) broadcastState(room);
     ack?.({ ok: true });
+  });
+
+  // Restaura várias músicas de uma vez (ex.: fila salva no navegador).
+  socket.on("queue:addBatch", (tracks, ack) => {
+    const room = getRoomOf(socket.id);
+    if (!room || !room.state.booth.includes(socket.id)) {
+      ack?.({ error: "Entre na fila de DJs antes de restaurar sua fila." });
+      return;
+    }
+    if (!allow("queueAdd")) {
+      ack?.({ error: TOO_FAST });
+      return;
+    }
+    if (!Array.isArray(tracks) || tracks.length === 0) {
+      ack?.({ error: "Nenhuma música para restaurar." });
+      return;
+    }
+    let addedCount = 0;
+    for (const item of tracks.slice(0, 20)) {
+      const resolvedId = typeof item?.videoId === "string" ? extractYoutubeId(item.videoId) : null;
+      if (!resolvedId) continue;
+      const cleanTitle = typeof item?.title === "string" ? item.title.trim().slice(0, 200) : "";
+      if (!addToQueue(room.state, socket.id, { videoId: resolvedId, title: cleanTitle || resolvedId })) {
+        break;
+      }
+      addedCount += 1;
+    }
+    if (addedCount === 0) {
+      ack?.({ error: "Sua fila já está cheia." });
+      return;
+    }
+    sendQueue(room, socket.id);
+    if (!tryPlayNextIfIdle(room)) broadcastState(room);
+    ack?.({ ok: true, addedCount });
   });
 
   socket.on("queue:remove", (index) => {

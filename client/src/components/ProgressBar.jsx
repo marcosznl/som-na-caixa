@@ -1,28 +1,59 @@
 import { useEffect, useState } from "react";
 import { nameToColor } from "../nameColor";
+import { serverNow } from "../clock";
+import Equalizer from "./Equalizer";
+
+function formatTime(totalSeconds) {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const mm = hours > 0 ? String(minutes).padStart(2, "0") : String(minutes);
+  const ss = String(seconds).padStart(2, "0");
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
+}
 
 export default function ProgressBar({ currentTrack }) {
-  // Só o relógio fica no estado; a porcentagem é calculada a cada render.
-  const [now, setNow] = useState(() => Date.now());
-  const duration = currentTrack?.duration;
+  const [now, setNow] = useState(() => serverNow());
+  const hasTrack = Boolean(currentTrack);
 
   useEffect(() => {
-    if (!duration) return;
-    const interval = setInterval(() => setNow(Date.now()), 500);
+    if (!hasTrack) return;
+    const interval = setInterval(() => setNow(serverNow()), 500);
     return () => clearInterval(interval);
-  }, [duration]);
+  }, [hasTrack]);
 
-  if (!duration) return null;
+  if (!currentTrack) return null;
 
-  const elapsed = (now - currentTrack.startedAt) / 1000;
-  const percent = Math.min(100, Math.max(0, (elapsed / duration) * 100));
+  const duration = currentTrack.duration;
+  const rawElapsed = Math.max(0, (now - currentTrack.startedAt) / 1000);
+  const elapsed = duration ? Math.min(duration, rawElapsed) : rawElapsed;
+  const percent = duration ? Math.min(100, Math.max(0, (elapsed / duration) * 100)) : 0;
+  const djColor = nameToColor(currentTrack.djName);
 
   return (
-    <div className="progress-bar">
-      <div
-        className="progress-bar__fill"
-        style={{ width: `${percent}%`, background: nameToColor(currentTrack.djName) }}
-      />
+    <div className="now-playing">
+      <div className="now-playing__row">
+        <div className="now-playing__meta">
+          <Equalizer />
+          <strong className="now-playing__title">{currentTrack.title}</strong>
+          <span className="now-playing__dj">
+            DJ <span style={{ color: djColor }}>{currentTrack.djName}</span>
+          </span>
+        </div>
+        <span className="now-playing__time">
+          {formatTime(elapsed)}
+          {duration ? ` / ${formatTime(duration)}` : ""}
+        </span>
+      </div>
+      {duration && (
+        <div className="progress-bar">
+          <div
+            className="progress-bar__fill"
+            style={{ width: `${percent}%`, background: djColor }}
+          />
+        </div>
+      )}
     </div>
   );
 }
