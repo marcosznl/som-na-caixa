@@ -46,7 +46,13 @@ export default function ProgressBar({ currentTrack }) {
         </strong>
         <span className="topbar-now__sep">·</span>
         <span className="topbar-now__dj">
-          DJ <span style={{ color: djColor }}>{currentTrack.djName}</span>
+          {/^dj\b/i.test(currentTrack.djName) ? (
+            <span style={{ color: djColor }}>{currentTrack.djName}</span>
+          ) : (
+            <>
+              DJ <span style={{ color: djColor }}>{currentTrack.djName}</span>
+            </>
+          )}
         </span>
         <span className="topbar-now__sep">·</span>
         <span className="topbar-now__time">
@@ -58,7 +64,7 @@ export default function ProgressBar({ currentTrack }) {
         <div className="topbar-progress" aria-hidden="true">
           <div
             className="topbar-progress__fill"
-            style={{ width: `${percent}%`, background: djColor }}
+            style={{ width: `${percent}%` }}
           />
         </div>
       )}

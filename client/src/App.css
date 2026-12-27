@@ -1856,191 +1856,9 @@
   margin-left: auto;
 }
 
-/* Pista de fantasminhas dançando (estilo plug.dj minimalista) */
-.dancefloor {
-  position: relative;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm), var(--highlight-top);
-  overflow: hidden;
-}
-.dancefloor__topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--border);
-}
-.dancefloor.is-collapsed .dancefloor__topbar {
-  border-bottom: none;
-}
-.dancefloor__label {
-  font-size: 12px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text);
-}
-.dancefloor__toggle {
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 550;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-.dancefloor__toggle:hover {
-  color: var(--text-h);
-  background: var(--surface-secondary);
-}
-
-.dancefloor__scene {
-  position: relative;
-  padding: 16px 18px 14px;
-  min-height: 176px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  background:
-    radial-gradient(280px 150px at 50% 8%, color-mix(in srgb, var(--stage-accent) 26%, transparent), transparent 72%),
-    linear-gradient(180deg, rgba(16, 16, 22, 0.92) 0%, rgba(10, 10, 15, 0.98) 100%);
-  overflow: hidden;
-}
-
-/* Grade de piso em perspectiva */
-.dancefloor__grid {
-  position: absolute;
-  left: -20%;
-  right: -20%;
-  bottom: -14px;
-  height: 118px;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 36px 22px;
-  transform: perspective(260px) rotateX(56deg);
-  transform-origin: bottom center;
-  pointer-events: none;
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
-}
-
-.dancefloor__spotlight {
-  position: absolute;
-  top: -30px;
-  left: 50%;
-  width: 240px;
-  height: 160px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--stage-accent) 30%, transparent), transparent 70%);
-  filter: blur(18px);
-  pointer-events: none;
-  opacity: 0.45;
-  transition: opacity 0.4s ease;
-}
-.dancefloor.is-playing .dancefloor__spotlight {
-  opacity: 0.95;
-  animation: stage-pulse 2.2s ease-in-out infinite;
-}
-@keyframes stage-pulse {
-  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.78; }
-  50% { transform: translateX(-50%) scale(1.12); opacity: 1; }
-}
-
-/* Cabine do DJ */
-.dancefloor__booth {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 2px;
-}
-.dancefloor__booth-empty {
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.48);
-  padding: 12px 0 6px;
-}
-.dancefloor__deck {
-  width: 116px;
-  height: 16px;
-  margin-top: -8px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, rgba(44, 44, 54, 0.96), rgba(24, 24, 30, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 16px color-mix(in srgb, var(--stage-accent) 32%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  padding: 0 10px;
-}
-.dancefloor__deck-wheel {
-  width: 18px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-}
-.dancefloor__deck-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 8px;
-}
-.dancefloor__deck-bars i {
-  display: block;
-  width: 2.5px;
-  height: 3px;
-  border-radius: 999px;
-  background: var(--stage-accent);
-}
-.dancefloor.is-playing .dancefloor__deck-bars i {
-  animation: equalizer-bounce 0.75s ease-in-out infinite;
-}
-.dancefloor.is-playing .dancefloor__deck-bars i:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.dancefloor.is-playing .dancefloor__deck-bars i:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-/* Fileiras de profundidade da pista */
-.dancefloor__crowd {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-.dancefloor__row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  width: 100%;
-}
-.dancefloor__row--depth-2 {
-  transform: scale(0.84);
-  opacity: 0.9;
-  margin-bottom: -6px;
-}
-.dancefloor__row--depth-1 {
-  transform: scale(0.92);
-  margin-bottom: -4px;
-}
-.dancefloor__crowd--rows-3 .dancefloor__row {
-  gap: 10px;
-}
+/* ==========================================================================
+   Fantasminhas, animações de dança e layout 100svh (Som na Caixa — Dark Mode)
+   ========================================================================== */
 
 /* Fantasminha individual */
 .ghost {
@@ -2048,73 +1866,74 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 58px;
+  flex-shrink: 0;
   transition: opacity 0.3s ease;
 }
-.ghost--dj {
-  width: 62px;
-}
 .ghost--afk {
-  opacity: 0.46;
+  opacity: 0.48;
 }
 .ghost__body {
-  width: 46px;
-  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
   transform-origin: center bottom;
   will-change: transform;
 }
-.ghost--dj .ghost__body {
-  width: 50px;
-  height: 54px;
-}
 .ghost__svg {
   width: 100%;
   height: 100%;
+  overflow: visible;
   filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--ghost-color) 36%, transparent));
 }
 .ghost--hyped .ghost__svg {
   filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ghost-color) 75%, transparent));
 }
 .ghost__shadow {
-  width: 30px;
-  height: 6px;
-  margin-top: -3px;
+  width: 62%;
+  height: 0.75cqw;
+  min-height: 6px;
+  margin-top: -0.35cqw;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--ghost-color) 45%, rgba(0, 0, 0, 0.7)), transparent 72%);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--ghost-color) 48%, rgba(0, 0, 0, 0.72)),
+    transparent 74%
+  );
 }
 .ghost__name {
-  margin-top: 3px;
-  font-size: 11px;
+  margin-top: 0.25cqw;
+  font-size: clamp(10px, 1.1cqw, 12.5px);
   font-weight: 600;
-  color: rgba(245, 245, 247, 0.88);
-  max-width: 66px;
+  line-height: 1.2;
+  color: rgba(248, 248, 252, 0.94);
+  max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
 }
 .ghost--me .ghost__name {
   color: #ffffff;
-  text-shadow: 0 0 8px color-mix(in srgb, var(--ghost-color) 80%, transparent);
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.92),
+    0 0 8px color-mix(in srgb, var(--ghost-color) 80%, transparent);
 }
 
 /* Balãozinho de fala do chat sobre o fantasminha */
 .ghost__bubble {
   position: absolute;
-  bottom: calc(100% + 2px);
+  bottom: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 12;
-  max-width: 150px;
-  padding: 4px 9px;
+  max-width: 165px;
+  padding: 4px 10px;
   border-radius: 10px;
-  background: rgba(28, 28, 32, 0.92);
+  background: rgba(34, 36, 46, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f5f5f7;
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -2124,25 +1943,31 @@
   animation: ghost-bubble-in 0.22s var(--ease);
 }
 @keyframes ghost-bubble-in {
-  from { opacity: 0; transform: translate(-50%, 6px) scale(0.92); }
-  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
 }
 
 .dancefloor__overflow {
   position: absolute;
   right: 12px;
-  bottom: 10px;
+  bottom: 8px;
   z-index: 6;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(28, 28, 32, 0.82);
+  background: rgba(24, 25, 32, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(245, 245, 247, 0.82);
+  color: rgba(245, 245, 247, 0.84);
   font-size: 11px;
   font-weight: 600;
 }
 
-/* 6 estilos de dança diferentes + flutuação idle */
+/* 6 estilos de dança + flutuação idle + bob suave do DJ */
 .dance-idle {
   animation: ghost-idle 2.8s ease-in-out var(--dance-delay) infinite;
 }
@@ -2167,66 +1992,62 @@
 
 @keyframes ghost-idle {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes ghost-dj-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
 }
 @keyframes ghost-hop {
   0%, 100% { transform: translateY(0) scale(1, 1); }
-  20% { transform: translateY(2px) scale(1.07, 0.92); }
-  55% { transform: translateY(-13px) scale(0.95, 1.07); }
+  20% { transform: translateY(2px) scale(1.06, 0.93); }
+  55% { transform: translateY(-10px) scale(0.95, 1.06); }
   80% { transform: translateY(-2px) scale(1.02, 0.98); }
 }
 @keyframes ghost-sway {
-  0%, 100% { transform: translateX(-4px) rotate(-9deg) translateY(0); }
-  25% { transform: translateX(0) rotate(0deg) translateY(-6px); }
-  50% { transform: translateX(4px) rotate(9deg) translateY(0); }
-  75% { transform: translateX(0) rotate(0deg) translateY(-6px); }
+  0%, 100% { transform: translateX(-3px) rotate(-7deg) translateY(0); }
+  25% { transform: translateX(0) rotate(0deg) translateY(-5px); }
+  50% { transform: translateX(3px) rotate(7deg) translateY(0); }
+  75% { transform: translateX(0) rotate(0deg) translateY(-5px); }
 }
 @keyframes ghost-spin {
   0%, 100% { transform: translateY(0) rotateY(0deg); }
-  35% { transform: translateY(-8px) rotateY(180deg); }
-  70% { transform: translateY(-4px) rotateY(360deg); }
+  35% { transform: translateY(-6px) rotateY(180deg); }
+  70% { transform: translateY(-3px) rotateY(360deg); }
 }
 @keyframes ghost-bass {
   0%, 100% { transform: translateY(0) scale(1, 1); }
-  35% { transform: translateY(3px) scale(1.13, 0.87); }
-  65% { transform: translateY(-7px) scale(0.94, 1.08); }
+  35% { transform: translateY(2px) scale(1.1, 0.89); }
+  65% { transform: translateY(-6px) scale(0.95, 1.06); }
 }
 @keyframes ghost-cheer {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  30% { transform: translateY(-10px) rotate(5deg); }
-  60% { transform: translateY(-3px) rotate(-5deg); }
-  85% { transform: translateY(-8px) rotate(4deg); }
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  30% { transform: translateY(-8px) rotate(4deg); }
+  60% { transform: translateY(-2px) rotate(-4deg); }
+  85% { transform: translateY(-6px) rotate(3deg); }
 }
 @keyframes ghost-float {
-  0%, 100% { transform: translateY(0) translateX(-3px) rotate(-3deg); }
-  50% { transform: translateY(-10px) translateX(3px) rotate(3deg); }
-}
-
-@media (max-width: 720px) {
-  .dancefloor__scene {
-    min-height: 150px;
-    padding: 12px 10px 10px;
-  }
-  .ghost {
-    width: 48px;
-  }
-  .ghost__body {
-    width: 38px;
-    height: 42px;
-  }
+  0%, 100% { transform: translateY(0) translateX(-2px) rotate(-2.5deg); }
+  50% { transform: translateY(-8px) translateX(2px) rotate(2.5deg); }
 }
 
 /* ==========================================================================
-   Layout completo estilo plug.dj (100svh sem rolagem + palco panorâmico)
+   Layout completo estilo plug.dj (100svh sem rolagem + palco ilustrado)
    ========================================================================== */
 .room--plugdj {
+  flex: 0 0 auto;
+  height: 100vh;
   height: 100svh;
-  min-height: 100svh;
+  min-height: 0;
+  max-height: 100vh;
+  max-height: 100svh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  background: #0b0c12;
 }
 
+/* Barra superior fina (50px) */
 .room__header--plugdj {
   position: relative;
   height: 50px;
@@ -2236,6 +2057,50 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
+  background: #16171c;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.room__header--plugdj h1 {
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f5f5f7;
+  margin: 0;
+}
+.room__header--plugdj .room__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e5e5ea;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.room__live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+  flex-shrink: 0;
+}
+.room__header--plugdj .room__header-right .btn--small {
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 550;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e5e5ea;
+}
+.room__header--plugdj .room__header-right .btn--small:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .room__header-center {
@@ -2251,18 +2116,18 @@
   gap: 7px;
   max-width: 100%;
   font-size: 13px;
-  color: var(--text);
+  color: #98989d;
 }
 .topbar-now--idle {
   opacity: 0.7;
 }
 .topbar-now__title {
-  color: var(--text-h);
+  color: #f5f5f7;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 340px;
+  max-width: 360px;
 }
 .topbar-now__sep {
   opacity: 0.45;
@@ -2276,37 +2141,54 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Barra de progresso roxa fina na borda inferior do header */
 .topbar-progress {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 2.5px;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.05);
   pointer-events: none;
 }
 .topbar-progress__fill {
+  position: relative;
   height: 100%;
-  transition: width 0.5s linear, background 0.4s ease;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 65%, transparent);
+  background: linear-gradient(90deg, #6d28d9 0%, #9333ea 65%, #c084fc 100%);
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.75);
+  transition: width 0.5s linear;
+}
+.topbar-progress__fill::after {
+  content: "";
+  position: absolute;
+  right: -3.5px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #e9d5ff;
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.95);
 }
 
-/* Split principal: Palco (~74%) + Sidebar direita (~340px) */
+/* Split principal: Palco (~75%) + Sidebar direita (~25% / 364px) */
 .plugdj-layout {
   flex: 1;
   min-height: 0;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 364px;
+  grid-template-rows: minmax(0, 1fr);
 }
 
-/* Palco gigante unificado */
+/* Palco unificado */
 .club-stage {
   position: relative;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #0d0d14 0%, #07070c 100%);
+  background: #08090f;
   overflow: hidden;
 }
 
@@ -2315,96 +2197,135 @@
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 24px 12px;
-  gap: 12px;
-  overflow: hidden;
-}
-
-.club-stage__backdrop {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-/* Feixes de luz ambiente nas laterais do telão */
-.club-stage__beam {
-  position: absolute;
-  top: -40px;
-  width: 260px;
-  height: 440px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--stage-accent) 22%, transparent) 0%,
-    transparent 78%
-  );
-  filter: blur(26px);
-  opacity: 0.45;
-  transition: opacity 0.4s ease;
-}
-.club-stage__beam--left {
-  left: 6%;
-  transform: rotate(-16deg);
-}
-.club-stage__beam--right {
-  right: 6%;
-  transform: rotate(16deg);
-}
-.club-stage.is-playing .club-stage__beam {
-  opacity: 0.85;
-}
-
-.club-stage .dancefloor__grid {
-  height: 46%;
-  bottom: -18px;
-}
-
-.club-stage .dancefloor__spotlight {
-  top: 28%;
-  width: 360px;
-  height: 220px;
-}
-
-/* Telão centralizado estilo plug.dj */
-.club-stage__screen {
-  position: relative;
-  z-index: 3;
-  width: min(56%, 560px);
-  max-height: 46%;
-  flex-shrink: 0;
-  display: flex;
   align-items: center;
   justify-content: center;
-}
-.club-stage__screen .player {
-  width: 100%;
-  max-height: 100%;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 20px 60px rgba(0, 0, 0, 0.72),
-    0 0 42px color-mix(in srgb, var(--stage-accent) 24%, transparent);
-}
-.club-stage__screen.is-compact {
-  width: min(44%, 420px);
+  overflow: hidden;
+  background: #08090f;
 }
 
-/* Área da cabine + pista dentro da arena */
-.stage-floor {
+/* Canvas 3:2 travado na proporção exata de /stage-bg.jpg (1248x832).
+   Preenche 100% da altura da arena sem faixas pretas e mantém todas as
+   coordenadas percentuais perfeitamente travadas na arte em qualquer monitor. */
+.stage-canvas {
   position: relative;
-  z-index: 3;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  flex-shrink: 0;
+  background: url("/stage-bg.jpg") center / 100% 100% no-repeat;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Telão do YouTube 100% encaixado dentro da moldura metálica de /stage-bg.jpg
+   (área interna medida em 1248x832: X 32.29%..68.03%, Y 10.58%..41.47%) */
+.stage-canvas__screen {
+  position: absolute;
+  left: 32.2%;
+  top: 10.5%;
+  width: 35.85%;
+  height: 31.05%;
+  z-index: 5;
+  border-radius: 1.05cqw;
+  overflow: hidden;
+  background: #06060b;
+}
+.stage-canvas__screen .player {
   width: 100%;
-  flex: 1;
-  min-height: 0;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+.stage-canvas__screen.is-compact {
+  opacity: 0.14;
+  transition: opacity 0.25s ease;
+}
+
+/* DJ Ghost encaixado exatamente entre a base da moldura do telão (42.91%)
+   e a borda traseira das pick-ups da mesa hexagonal (56.0%).
+   overflow: hidden cria máscara física na borda da mesa. */
+.stage-canvas__dj {
+  position: absolute;
+  left: 50%;
+  bottom: 44%;
+  transform: translateX(-50%);
+  width: 14%;
+  height: 12.6%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+.stage-canvas__dj .ghost--dj {
+  width: 7.4cqw;
+}
+.stage-canvas__dj .ghost__body {
+  width: 7.4cqw;
+  height: 7.4cqw;
+  margin-bottom: -0.25cqw;
+  animation: ghost-dj-bob 2.4s ease-in-out infinite;
+}
+.stage-canvas__dj .ghost__shadow,
+.stage-canvas__dj .ghost__name {
+  display: none;
+}
+
+/* Pista de fantasminhas sobre o piso em grade 3D de /stage-bg.jpg
+   (base do palco elevado em 68.75%, piso 3D de 76.44% até 100%) */
+.stage-canvas__crowd {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 2.2%;
+  height: 31%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.dancefloor__crowd {
+  position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  padding-bottom: 6px;
+  gap: 0.2cqw;
+}
+.dancefloor__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: clamp(10px, 2.3cqw, 30px);
+  width: 100%;
+}
+.dancefloor__row--depth-1 {
+  transform: scale(0.92);
+  margin-bottom: -1.3cqw;
+}
+.dancefloor__row--depth-2 {
+  transform: scale(0.84);
+  margin-bottom: -1.6cqw;
+  opacity: 0.94;
+}
+.dancefloor__crowd--rows-3 .dancefloor__row {
+  gap: clamp(8px, 1.8cqw, 22px);
+}
+.stage-canvas__crowd .ghost {
+  width: clamp(58px, 7.5cqw, 90px);
+}
+.stage-canvas__crowd .ghost__body {
+  width: clamp(56px, 7.2cqw, 86px);
+  height: clamp(56px, 7.2cqw, 86px);
+}
+.stage-canvas__crowd .ghost__shadow {
+  height: 0.4cqw;
+  margin-top: -0.6cqw;
+  opacity: 0.45;
 }
 
 /* Gaveta sobreposta para fila pessoal e playlists */
@@ -2420,10 +2341,10 @@
   gap: 12px;
   padding: 16px 18px;
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  backdrop-filter: saturate(180%) blur(28px);
-  -webkit-backdrop-filter: saturate(180%) blur(28px);
-  border: 1px solid var(--border-strong);
+  background: rgba(22, 23, 28, 0.94);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: var(--shadow), var(--highlight-top);
   animation: drawer-up 0.2s var(--ease);
 }
@@ -2463,21 +2384,18 @@
   color: var(--text);
 }
 
-/* Barra inferior fixa (HUD clássico do plug.dj) */
+/* Barra inferior fixa (HUD de 56px) */
 .club-hud {
   position: relative;
   z-index: 10;
-  min-height: 54px;
-  padding: 8px 16px;
+  height: 56px;
+  padding: 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
-  background: var(--header-bg);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border-top: 1px solid var(--border);
+  background: #14151a;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   flex-shrink: 0;
 }
 .club-hud__left,
@@ -2492,8 +2410,55 @@
   justify-content: center;
   min-width: 180px;
 }
+.hud-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.club-hud__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 550;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #e5e5ea;
+}
+.club-hud__btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.club-hud__btn--queue {
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+}
+.club-hud__btn--queue:hover:not(:disabled) {
+  background: linear-gradient(135deg, #9d74f7 0%, #b86eff 100%);
+  border-color: transparent;
+}
 .club-hud .player-controls__volume {
-  max-width: 140px;
+  max-width: 148px;
+  gap: 6px;
+}
+.club-hud .player-controls__mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #98989d;
+  padding: 4px;
+}
+.club-hud .player-controls__mute:hover {
+  color: #f5f5f7;
+}
+.club-hud .player-controls__volume input[type="range"] {
+  accent-color: #f5f5f7;
+  height: 4px;
 }
 .btn.is-active-pill {
   background: var(--accent-bg);
@@ -2501,49 +2466,106 @@
   color: var(--accent);
 }
 
+/* Botões de voto Curti (verde), Meh (vermelho) e Pular */
+.club-hud .vote-bar {
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+.club-hud .vote-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.vote-bar__btn--up {
+  background: rgba(48, 209, 88, 0.11);
+  border-color: rgba(48, 209, 88, 0.28);
+  color: #4ade80;
+}
+.vote-bar__btn--up:hover:not(:disabled) {
+  background: rgba(48, 209, 88, 0.2);
+  border-color: rgba(48, 209, 88, 0.5);
+}
+.vote-bar__btn--up.is-active {
+  background: rgba(48, 209, 88, 0.24);
+  border-color: #30d158;
+  color: #4ade80;
+}
+.vote-bar__btn--down {
+  background: rgba(255, 69, 58, 0.11);
+  border-color: rgba(255, 69, 58, 0.28);
+  color: #f87171;
+}
+.vote-bar__btn--down:hover:not(:disabled) {
+  background: rgba(255, 69, 58, 0.2);
+  border-color: rgba(255, 69, 58, 0.5);
+}
+.vote-bar__btn--down.is-active {
+  background: rgba(255, 69, 58, 0.24);
+  border-color: #ff453a;
+  color: #f87171;
+}
+.vote-bar__btn--skip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #d1d1d6;
+}
+.vote-bar__btn--skip:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
 /* Sidebar direita em altura total com 4 abas */
 .plugdj-sidebar {
   min-width: 0;
   min-height: 0;
+  height: 100%;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border-left: 1px solid var(--border);
+  background: #141519;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .plugdj-sidebar__tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-  padding: 10px 10px 8px;
-  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin: 10px 12px 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   flex-shrink: 0;
 }
 .plugdj-sidebar__tab {
+  flex: 1 0 auto;
   border: none;
   background: transparent;
-  color: var(--text);
+  color: #98989d;
   font: inherit;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  padding: 6px 4px;
-  border-radius: 9px;
+  padding: 6px 8px;
+  border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: background 0.14s var(--ease), color 0.14s var(--ease);
 }
 .plugdj-sidebar__tab:hover {
-  color: var(--text-h);
-  background: var(--surface-secondary);
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.06);
 }
 .plugdj-sidebar__tab.is-active {
-  background: var(--surface-solid);
-  color: var(--text-h);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.13);
+  color: #f5f5f7;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
 .plugdj-sidebar__content {
@@ -2554,7 +2576,7 @@
   overflow: hidden;
 }
 
-/* Painéis acoplados dentro da sidebar (sem bordas/sombras duplicadas) */
+/* Painéis acoplados dentro da sidebar */
 .sidebar-panel {
   flex: 1;
   min-height: 0;
@@ -2565,15 +2587,127 @@
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  padding: 12px 14px;
+  padding: 10px 14px 12px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-
 .sidebar-panel .history__list {
   flex: 1;
   max-height: none;
+}
+
+/* Chat dentro da sidebar: bolhas escuras limpas estilo referência */
+.plugdj-sidebar .chat__messages {
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-right: 2px;
+}
+.plugdj-sidebar .chat__message {
+  align-items: flex-end;
+  gap: 9px;
+}
+.plugdj-sidebar .chat__avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.plugdj-sidebar .chat__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.plugdj-sidebar .chat__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-left: 2px;
+}
+.plugdj-sidebar .chat__author {
+  font-size: 11.5px;
+  font-weight: 550;
+  color: #98989d;
+}
+.plugdj-sidebar .chat__meta .chat__time {
+  font-size: 10px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.plugdj-sidebar .chat__message:hover .chat__meta .chat__time {
+  opacity: 0.65;
+}
+.plugdj-sidebar .chat__bubble {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.plugdj-sidebar .chat__text {
+  font-size: 13px;
+  line-height: 1.38;
+  color: #f2f2f7;
+}
+.plugdj-sidebar .chat__mention {
+  color: #60a5fa;
+  background: rgba(96, 165, 250, 0.14);
+  font-weight: 600;
+}
+.plugdj-sidebar .chat__form {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.plugdj-sidebar .chat__form input {
+  width: 100%;
+  padding: 10px 40px 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  color: #f5f5f7;
+}
+.plugdj-sidebar .chat__form input:focus {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(168, 85, 247, 0.65);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+}
+.chat__send-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #98989d;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.chat__send-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.chat__send-btn:hover:not(:disabled) {
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.08);
+}
+.chat__send-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .booth-sidebar {
@@ -2593,7 +2727,13 @@
   min-height: 0;
 }
 
-/* Responsivo: tablets e celulares voltam a empilhar confortavelmente */
+@media (max-width: 1200px) {
+  .plugdj-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* Responsivo: tablets e celulares empilham confortavelmente */
 @media (max-width: 920px) {
   .room--plugdj {
     height: auto;
@@ -2614,506 +2754,20 @@
     grid-template-columns: 1fr;
   }
   .club-stage__arena {
-    min-height: 400px;
-    padding: 14px 12px 10px;
+    min-height: 0;
   }
-  .club-stage__screen {
+  .stage-canvas {
     width: 100%;
-    max-height: none;
+    height: auto;
+  }
+  .club-hud {
+    height: auto;
+    padding: 10px 12px;
+    flex-wrap: wrap;
   }
   .plugdj-sidebar {
     border-left: none;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     height: 460px;
-  }
-}
-
-/* Refinamento visual do palco plug.dj: fantasmas maiores, cabine encorpada e caixas laterais */
-.club-stage__arena {
-  padding: 16px 28px 14px;
-  gap: 6px;
-}
-
-.club-stage__screen {
-  width: min(58%, 610px);
-  max-height: 44%;
-}
-
-/* Caixas de som laterais sutis (silhuetas minimalistas do clube) */
-.club-stage__speaker {
-  position: absolute;
-  top: 22%;
-  width: 66px;
-  height: 150px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(32, 34, 46, 0.85), rgba(16, 17, 24, 0.92));
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-  opacity: 0.78;
-}
-.club-stage__speaker::before,
-.club-stage__speaker::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, rgba(65, 68, 92, 0.7), rgba(10, 10, 16, 0.95) 70%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.club-stage__speaker::before {
-  top: 20px;
-  width: 30px;
-  height: 30px;
-}
-.club-stage__speaker::after {
-  bottom: 20px;
-  width: 44px;
-  height: 44px;
-}
-.club-stage__speaker--left {
-  left: 6%;
-}
-.club-stage__speaker--right {
-  right: 6%;
-}
-
-/* Degrau/palco elevado entre a cabine e a pista */
-.club-stage__riser {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 60%;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.1) 20%,
-    color-mix(in srgb, var(--stage-accent) 45%, rgba(255, 255, 255, 0.16)) 50%,
-    rgba(255, 255, 255, 0.1) 80%,
-    transparent 100%
-  );
-}
-
-/* Cabine do DJ mais encorpada e iluminada */
-.dancefloor__booth {
-  margin-top: -4px;
-  margin-bottom: 4px;
-}
-.dancefloor__deck {
-  width: 210px;
-  height: auto;
-  margin-top: -16px;
-  padding: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(180deg, rgba(46, 48, 66, 0.96), rgba(22, 23, 34, 0.98));
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.65),
-    0 0 26px color-mix(in srgb, var(--stage-accent) 38%, transparent);
-}
-.dancefloor__deck-top {
-  height: 16px;
-  padding: 0 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.05);
-  border-bottom: 1px solid color-mix(in srgb, var(--stage-accent) 45%, rgba(255, 255, 255, 0.1));
-}
-.dancefloor__deck-wheel {
-  width: 34px;
-  height: 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
-}
-.dancefloor__deck-front {
-  height: 20px;
-  background:
-    radial-gradient(120px 24px at 50% 0%, color-mix(in srgb, var(--stage-accent) 34%, transparent), transparent 75%),
-    linear-gradient(180deg, rgba(28, 30, 44, 0.96), rgba(16, 17, 26, 0.98));
-}
-
-/* Fantasminhas bem maiores, mais fofos e bem distribuídos na pista */
-.stage-floor {
-  justify-content: space-between;
-  padding-top: 4px;
-  padding-bottom: 8px;
-  gap: 8px;
-}
-
-.dancefloor__crowd {
-  gap: 6px;
-  padding: 0 12px;
-}
-.dancefloor__row {
-  gap: 24px;
-}
-.dancefloor__row--depth-2 {
-  transform: scale(0.82);
-  margin-bottom: -14px;
-}
-.dancefloor__row--depth-1 {
-  transform: scale(0.91);
-  margin-bottom: -10px;
-}
-.dancefloor__crowd--rows-3 .dancefloor__row {
-  gap: 16px;
-}
-
-.ghost {
-  width: 78px;
-}
-.ghost--dj {
-  width: 84px;
-}
-.ghost__body {
-  width: 68px;
-  height: 74px;
-}
-.ghost--dj .ghost__body {
-  width: 76px;
-  height: 82px;
-}
-.ghost__shadow {
-  width: 48px;
-  height: 10px;
-  margin-top: -5px;
-}
-.ghost__name {
-  margin-top: 4px;
-  font-size: 12px;
-  max-width: 82px;
-}
-.ghost__bubble {
-  font-size: 12px;
-  padding: 5px 11px;
-  max-width: 170px;
-}
-
-@media (max-width: 1120px) {
-  .club-stage__speaker {
-    display: none;
-  }
-  .ghost {
-    width: 66px;
-  }
-  .ghost__body {
-    width: 56px;
-    height: 62px;
-  }
-}
-
-@media (max-width: 720px) {
-  .dancefloor__deck {
-    width: 160px;
-  }
-  .ghost {
-    width: 56px;
-  }
-  .ghost__body {
-    width: 46px;
-    height: 50px;
-  }
-  .dancefloor__row {
-    gap: 12px;
-  }
-}
-
-/* Estrutura superior (truss + holofotes), subwoofers e mesa de DJ robusta */
-.club-stage__truss {
-  position: absolute;
-  top: 0;
-  left: 6%;
-  right: 6%;
-  height: 18px;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 0 10%;
-}
-.club-stage__lamp {
-  width: 18px;
-  height: 10px;
-  border-radius: 3px 3px 8px 8px;
-  background: #2c2e3e;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-}
-.club-stage__lamp--cyan {
-  box-shadow: 0 6px 22px 4px rgba(56, 189, 248, 0.55);
-}
-.club-stage__lamp--violet {
-  box-shadow: 0 6px 24px 5px color-mix(in srgb, var(--stage-accent) 70%, transparent);
-}
-
-/* Subwoofers na base do palco */
-.club-stage__sub {
-  position: absolute;
-  top: 47%;
-  width: 58px;
-  height: 62px;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(30, 32, 44, 0.9), rgba(14, 15, 22, 0.96));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-}
-.club-stage__sub::after {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, rgba(70, 72, 98, 0.7), rgba(10, 10, 16, 0.96) 72%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-}
-.club-stage__sub--left {
-  left: 14%;
-}
-.club-stage__sub--right {
-  right: 14%;
-}
-
-.club-stage__riser--lower {
-  top: 64%;
-  opacity: 0.65;
-}
-
-/* Mesa de DJ robusta (2 camadas + pratos + LED frontal neon) */
-.dancefloor__booth .ghost--dj {
-  z-index: 1;
-}
-.dancefloor__deck {
-  position: relative;
-  z-index: 2;
-  width: 268px;
-  margin-top: -22px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #33364a 0%, #1d1f2e 42%, #131420 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.78),
-    0 0 32px color-mix(in srgb, var(--stage-accent) 44%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
-.dancefloor__deck-top {
-  height: 22px;
-  padding: 0 22px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.16));
-  border-bottom: 2px solid color-mix(in srgb, var(--stage-accent) 68%, rgba(255, 255, 255, 0.2));
-}
-.dancefloor__deck-platter {
-  width: 48px;
-  height: 11px;
-  border-radius: 999px;
-  background: radial-gradient(ellipse at center, #525673 0%, #232536 68%, #12131d 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--stage-accent) 40%, transparent);
-}
-.dancefloor__deck-mixer {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 10px;
-  border-radius: 6px;
-  background: rgba(10, 11, 18, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.dancefloor__deck-front {
-  position: relative;
-  height: 32px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 6px;
-  background:
-    radial-gradient(160px 30px at 50% 0%, color-mix(in srgb, var(--stage-accent) 42%, transparent), transparent 76%),
-    linear-gradient(180deg, rgba(32, 35, 52, 0.96), rgba(15, 16, 26, 0.99));
-}
-.dancefloor__deck-led {
-  width: 72%;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--stage-accent),
-    #38bdf8,
-    var(--stage-accent),
-    transparent
-  );
-  box-shadow: 0 0 14px var(--stage-accent);
-  opacity: 0.9;
-}
-
-@media (max-width: 1120px) {
-  .club-stage__sub {
-    display: none;
-  }
-  .dancefloor__deck {
-    width: 220px;
-  }
-}
-
-@media (max-width: 720px) {
-  .club-stage__truss {
-    display: none;
-  }
-  .dancefloor__deck {
-    width: 184px;
-  }
-}
-
-/* ==========================================================================
-   Palco ilustrado oficial (/stage-bg.jpg) com alinhamento pixel-perfect
-   ========================================================================== */
-.room__name {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.room__live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #30d158;
-  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
-  flex-shrink: 0;
-}
-
-.club-stage {
-  background: #08090f;
-}
-.club-stage__arena {
-  padding: 0;
-  justify-content: center;
-  align-items: center;
-  background: radial-gradient(circle at 50% 42%, #131524 0%, #08090f 78%);
-}
-
-/* Canvas 3:2 travado na proporção exata de /stage-bg.jpg (1248x832) */
-.stage-canvas {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  max-height: 100%;
-  max-width: 100%;
-  background: url("/stage-bg.jpg") center / 100% 100% no-repeat;
-  overflow: hidden;
-  container-type: inline-size;
-}
-
-/* Garante que em telas ultrawide o canvas 3:2 respeite a altura disponível */
-@supports (width: min(100%, 100%)) {
-  .stage-canvas {
-    width: min(100%, calc((100svh - 104px) * 3 / 2));
-  }
-}
-
-/* Telão do YouTube encaixado exatamente dentro da moldura arredondada da arte */
-.stage-canvas__screen {
-  position: absolute;
-  left: 32%;
-  top: 10.2%;
-  width: 36%;
-  height: 31.4%;
-  z-index: 5;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #07070c;
-}
-.stage-canvas__screen .player {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-}
-.stage-canvas__screen.is-compact {
-  opacity: 0.14;
-  transition: opacity 0.25s ease;
-}
-
-/* DJ Ghost posicionado no espaço amplo entre o telão e a mesa hexagonal */
-.stage-canvas__dj {
-  position: absolute;
-  left: 50%;
-  top: 44.6%;
-  transform: translateX(-50%);
-  z-index: 4;
-  pointer-events: none;
-}
-.stage-canvas__dj .ghost--dj {
-  width: clamp(54px, 7.6cqw, 86px);
-}
-.stage-canvas__dj .ghost__body {
-  width: clamp(54px, 7.6cqw, 86px);
-  height: clamp(58px, 8cqw, 90px);
-  clip-path: inset(0 0 18% 0);
-}
-.stage-canvas__dj .ghost__shadow,
-.stage-canvas__dj .ghost__name {
-  display: none;
-}
-
-/* Pista de fantasminhas posicionada sobre o piso 3D da arte */
-.stage-canvas__crowd {
-  position: absolute;
-  left: 3%;
-  right: 3%;
-  bottom: 2.5%;
-  height: 30%;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.stage-canvas__crowd .dancefloor__row {
-  gap: clamp(10px, 2.2cqw, 26px);
-}
-.stage-canvas__crowd .ghost {
-  width: clamp(54px, 7.4cqw, 84px);
-}
-.stage-canvas__crowd .ghost__body {
-  width: clamp(46px, 6.4cqw, 74px);
-  height: clamp(50px, 7cqw, 80px);
-}
-.stage-canvas__crowd .ghost__name {
-  font-size: clamp(10px, 1.15cqw, 12.5px);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-}
-
-/* Botões de voto Curti (verde) e Meh (vermelho) estilo plug.dj */
-.vote-bar__btn--up {
-  color: #30d158;
-  border-color: rgba(48, 209, 88, 0.28);
-}
-.vote-bar__btn--up.is-active {
-  background: rgba(48, 209, 88, 0.18);
-  border-color: #30d158;
-  color: #30d158;
-}
-.vote-bar__btn--down {
-  color: #ff453a;
-  border-color: rgba(255, 69, 58, 0.28);
-}
-.vote-bar__btn--down.is-active {
-  background: rgba(255, 69, 58, 0.18);
-  border-color: #ff453a;
-  color: #ff453a;
-}
-
-@media (max-width: 920px) {
-  .club-stage__arena {
-    min-height: 0;
-    padding: 0;
-  }
-  .stage-canvas {
-    width: 100%;
   }
 }

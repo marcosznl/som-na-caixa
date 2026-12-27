@@ -145,95 +145,96 @@ export default function Chat({ messages, users, myId }) {
               <span className="chat__avatar" style={{ background: color }}>
                 {initialOf(message.author)}
               </span>
-              <span className="chat__bubble" style={{ "--msg-color": color }}>
-                <span className="chat__time chat__time--corner">{formatTime(message.at)}</span>
-                <strong className="chat__author" style={{ color }}>
-                  {message.author}
-                </strong>
+              <div className="chat__body">
+                <div className="chat__meta">
+                  <strong className="chat__author">{message.author}</strong>
+                  <span className="chat__time">{formatTime(message.at)}</span>
+                </div>
+                <span className="chat__bubble" style={{ "--msg-color": color }}>
+                  {message.replyTo && (
+                    <div className="chat__reply-quote">
+                      <strong>{message.replyTo.author}:</strong> {message.replyTo.text}
+                    </div>
+                  )}
 
-                {message.replyTo && (
-                  <div className="chat__reply-quote">
-                    <strong>{message.replyTo.author}:</strong> {message.replyTo.text}
-                  </div>
-                )}
-
-                {message.poll ? (
-                  <div className="chat__poll">
-                    <div className="chat__poll-question">{message.poll.question}</div>
-                    {(() => {
-                      const totalVotes = message.poll.options.reduce(
-                        (sum, opt) => sum + opt.votes.length,
-                        0
-                      );
-                      return message.poll.options.map((opt, idx) => {
-                        const pct = totalVotes > 0 ? Math.round((opt.votes.length / totalVotes) * 100) : 0;
-                        const voted = opt.votes.includes(myId);
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            className={`chat__poll-option${voted ? " is-voted" : ""}`}
-                            onClick={() => handlePollVote(message.id, idx)}
-                          >
-                            <span
-                              className="chat__poll-bar"
-                              style={{ width: `${pct}%` }}
-                            />
-                            <span className="chat__poll-label">{opt.label}</span>
-                            <span className="chat__poll-count">
-                              {opt.votes.length} ({pct}%)
-                            </span>
-                          </button>
+                  {message.poll ? (
+                    <div className="chat__poll">
+                      <div className="chat__poll-question">{message.poll.question}</div>
+                      {(() => {
+                        const totalVotes = message.poll.options.reduce(
+                          (sum, opt) => sum + opt.votes.length,
+                          0
                         );
-                      });
-                    })()}
-                  </div>
-                ) : (
-                  <span className="chat__text">{renderMessageText(message.text, users)}</span>
-                )}
+                        return message.poll.options.map((opt, idx) => {
+                          const pct = totalVotes > 0 ? Math.round((opt.votes.length / totalVotes) * 100) : 0;
+                          const voted = opt.votes.includes(myId);
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              className={`chat__poll-option${voted ? " is-voted" : ""}`}
+                              onClick={() => handlePollVote(message.id, idx)}
+                            >
+                              <span
+                                className="chat__poll-bar"
+                                style={{ width: `${pct}%` }}
+                              />
+                              <span className="chat__poll-label">{opt.label}</span>
+                              <span className="chat__poll-count">
+                                {opt.votes.length} ({pct}%)
+                              </span>
+                            </button>
+                          );
+                        });
+                      })()}
+                    </div>
+                  ) : (
+                    <span className="chat__text">{renderMessageText(message.text, users)}</span>
+                  )}
 
-                {reactionEntries.length > 0 && (
-                  <div className="chat__reactions">
-                    {reactionEntries.map(([emoji, voters]) => (
+                  {reactionEntries.length > 0 && (
+                    <div className="chat__reactions">
+                      {reactionEntries.map(([emoji, voters]) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          className={`chat__reaction-pill${voters.includes(myId) ? " is-mine" : ""}`}
+                          onClick={() => handleReact(message.id, emoji)}
+                        >
+                          {emoji} <span>{voters.length}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="chat__hover-actions">
+                    {QUICK_REACTIONS.map((emoji) => (
                       <button
                         key={emoji}
                         type="button"
-                        className={`chat__reaction-pill${voters.includes(myId) ? " is-mine" : ""}`}
+                        className="chat__hover-btn"
                         onClick={() => handleReact(message.id, emoji)}
+                        title={`Reagir com ${emoji}`}
                       >
-                        {emoji} <span>{voters.length}</span>
+                        {emoji}
                       </button>
                     ))}
+                    {!message.poll && (
+                      <button
+                        type="button"
+                        className="chat__hover-btn"
+                        onClick={() => {
+                          setReplyTo({ id: message.id, author: message.author, text: message.text });
+                          inputRef.current?.focus();
+                        }}
+                        title="Responder"
+                      >
+                        ↩
+                      </button>
+                    )}
                   </div>
-                )}
-
-                <div className="chat__hover-actions">
-                  {QUICK_REACTIONS.map((emoji) => (
-                    <button
-                      key={emoji}
-                      type="button"
-                      className="chat__hover-btn"
-                      onClick={() => handleReact(message.id, emoji)}
-                      title={`Reagir com ${emoji}`}
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                  {!message.poll && (
-                    <button
-                      type="button"
-                      className="chat__hover-btn"
-                      onClick={() => {
-                        setReplyTo({ id: message.id, author: message.author, text: message.text });
-                        inputRef.current?.focus();
-                      }}
-                      title="Responder"
-                    >
-                      ↩
-                    </button>
-                  )}
-                </div>
-              </span>
+                </span>
+              </div>
             </div>
           );
         })}
@@ -278,12 +279,20 @@ export default function Chat({ messages, users, myId }) {
         <input
           ref={inputRef}
           maxLength={300}
-          placeholder="Mensagem, @nome ou /enquete A | B…"
+          placeholder="Escreva uma mensagem..."
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
-        <button type="submit" className="btn btn--primary" disabled={!text.trim()}>
-          Enviar
+        <button
+          type="submit"
+          className="chat__send-btn"
+          disabled={!text.trim()}
+          aria-label="Enviar mensagem"
+          title="Enviar"
+        >
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15.5 2.5L8.2 9.8M15.5 2.5l-4.6 13-2.7-5.7-5.7-2.7 13-4.6z" />
+          </svg>
         </button>
       </form>
     </div>

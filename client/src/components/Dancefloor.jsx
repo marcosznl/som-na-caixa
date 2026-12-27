@@ -21,120 +21,242 @@ function hashString(str) {
   return Math.abs(hash);
 }
 
-function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
-  const gradBodyId = `ghost-body-${idKey}`;
-  const gradGlowId = `ghost-glow-${idKey}`;
+const CROWD_BODY_PATH =
+  "M 24 42 C 24 21, 33 14, 48 14 C 63 14, 72 21, 72 42 C 72 54, 76 64, 76 72 C 76 78.5, 69.5 80.5, 64 78.5 C 60.5 77.2, 58.5 77.2, 55.5 79 C 52 81.2, 44 81.2, 40.5 79 C 37.5 77.2, 35.5 77.2, 32 78.5 C 26.5 80.5, 20 78.5, 20 72 C 20 64, 24 54, 24 42 Z";
 
-  // Poses de bracinhos fiéis à imagem de referência (um levantado, dois levantados, ou abertos)
-  const leftUp = isCheer || poseVariant === 0 || poseVariant === 2;
-  const rightUp = isCheer || poseVariant === 1 || poseVariant === 2;
+const DJ_BODY_PATH =
+  "M 19 54 C 19 32, 30 25, 48 25 C 66 25, 77 32, 77 54 C 77 69, 80 83, 80 96 L 16 96 C 16 83, 19 69, 19 54 Z";
+
+const LEFT_ARM_UP = "M 27 54 C 17 51, 9 43, 11 36.5 C 12.8 31.5, 19.5 34, 25 43 Z";
+const LEFT_ARM_OUT = "M 26 48 C 16 51, 10 58, 13.5 62.5 C 16.5 66, 23.5 62.5, 27 56 Z";
+
+const RIGHT_ARM_UP = "M 69 54 C 79 51, 87 43, 85 36.5 C 83.2 31.5, 76.5 34, 71 43 Z";
+const RIGHT_ARM_OUT = "M 70 48 C 80 51, 86 58, 82.5 62.5 C 79.5 66, 72.5 62.5, 69 56 Z";
+
+const DJ_HAND_LEFT =
+  "M 20 79 C 15.5 82.5, 16.5 91.5, 24.5 94.2 C 30.5 96, 35 91, 32.5 85 C 30.5 80.5, 24.5 76.5, 20 79 Z";
+const DJ_HAND_RIGHT =
+  "M 76 79 C 80.5 82.5, 79.5 91.5, 71.5 94.2 C 65.5 96, 61 91, 63.5 85 C 65.5 80.5, 71.5 76.5, 76 79 Z";
+
+function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
+  const clipId = `ghost-clip-${idKey}`;
+  const gradHighlightId = `ghost-hi-${idKey}`;
+  const gradBottomId = `ghost-bot-${idKey}`;
+  const gradSheenId = `ghost-sheen-${idKey}`;
+  const gradFloorId = `ghost-floor-${idKey}`;
+  const gradHpBandId = `ghost-hp-band-${idKey}`;
+  const gradHpCupId = `ghost-hp-cup-${idKey}`;
+
+  // Varied poses matching reference image (left raised, right raised, both raised, or arms out)
+  const effectivePose = isCheer && poseVariant === 3 ? 2 : poseVariant;
+  const leftUp = effectivePose === 0 || effectivePose === 2;
+  const rightUp = effectivePose === 1 || effectivePose === 2;
+
+  const leftArmPath = leftUp ? LEFT_ARM_UP : LEFT_ARM_OUT;
+  const rightArmPath = rightUp ? RIGHT_ARM_UP : RIGHT_ARM_OUT;
+  const eyeY = isDj ? 56 : 41.5;
 
   return (
     <svg
       className="ghost__svg"
-      viewBox="0 0 80 84"
+      viewBox="0 0 96 96"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
       <defs>
-        {/* Sombreamento 3D fosco/luminoso idêntico aos fantasmas da imagem */}
-        <radialGradient id={gradBodyId} cx="42%" cy="22%" r="76%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
-          <stop offset="42%" stopColor="#ffffff" stopOpacity="0.06" />
-          <stop offset="78%" stopColor="#000000" stopOpacity="0.08" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+        {/* Unified silhouette clipPath so 3D matte-vinyl shading flows seamlessly across body + arms */}
+        <clipPath id={clipId}>
+          {isDj ? (
+            <path d={DJ_BODY_PATH} />
+          ) : (
+            <>
+              <path d={leftArmPath} />
+              <path d={rightArmPath} />
+              <path d={CROWD_BODY_PATH} />
+            </>
+          )}
+        </clipPath>
+
+        {/* Bright pastel upper highlight + subtle edge depth (3D matte-vinyl night-light look) */}
+        <radialGradient
+          id={gradHighlightId}
+          gradientUnits="userSpaceOnUse"
+          cx="46"
+          cy="22"
+          r="58"
+        >
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.56" />
+          <stop offset="32%" stopColor="#ffffff" stopOpacity="0.2" />
+          <stop offset="66%" stopColor="#ffffff" stopOpacity="0.02" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.14" />
         </radialGradient>
-        <radialGradient id={gradGlowId} cx="50%" cy="18%" r="48%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
+
+        {/* Subtle deeper bottom shading for plush 3D grounding */}
+        <linearGradient
+          id={gradBottomId}
+          gradientUnits="userSpaceOnUse"
+          x1="48"
+          y1="50"
+          x2="48"
+          y2="83"
+        >
+          <stop offset="0%" stopColor="#000000" stopOpacity="0" />
+          <stop offset="58%" stopColor="#000000" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.26" />
+        </linearGradient>
+
+        {/* Soft crown sheen */}
+        <radialGradient id={gradSheenId} cx="50%" cy="35%" r="55%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.38" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
+
+        {/* Soft colored floor glow shadow underneath crowd ghosts */}
+        {!isDj && (
+          <radialGradient id={gradFloorId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={color} stopOpacity="0.52" />
+            <stop offset="55%" stopColor={color} stopOpacity="0.2" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+        )}
+
+        {/* Sleek white/silver over-ear headphone gradients for DJ ghost */}
+        {isDj && (
+          <>
+            <linearGradient
+              id={gradHpBandId}
+              gradientUnits="userSpaceOnUse"
+              x1="48"
+              y1="20"
+              x2="48"
+              y2="58"
+            >
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="55%" stopColor="#dfe4f2" />
+              <stop offset="100%" stopColor="#aeb6cc" />
+            </linearGradient>
+            <linearGradient
+              id={gradHpCupId}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="44"
+              x2="0"
+              y2="65"
+            >
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="50%" stopColor="#e2e6f3" />
+              <stop offset="100%" stopColor="#a8b0c8" />
+            </linearGradient>
+          </>
+        )}
       </defs>
 
-      {/* Bracinhos minimalistas integrados ao corpo (sem contorno, mesma cor + gradiente) */}
-      {!isDj && (
-        <>
+      {/* Soft colored floor glow underneath crowd ghosts */}
+      {!isDj && <ellipse cx="48" cy="87" rx="23" ry="5.5" fill={`url(#${gradFloorId})`} />}
+
+      {/* Base unified silhouette (body + seamlessly merged arms) */}
+      {isDj ? (
+        <path d={DJ_BODY_PATH} fill={color} />
+      ) : (
+        <g>
           <path
             className={`ghost__arm ghost__arm--left${leftUp ? " is-raised" : ""}`}
-            d={
-              leftUp
-                ? "M22 46 C14 43, 9 35, 13 31 C16 28, 22 33, 25 40 Z"
-                : "M21 47 C13 49, 10 55, 14 57 C17 59, 22 55, 24 50 Z"
-            }
+            d={leftArmPath}
             fill={color}
-          />
-          <path
-            d={
-              leftUp
-                ? "M22 46 C14 43, 9 35, 13 31 C16 28, 22 33, 25 40 Z"
-                : "M21 47 C13 49, 10 55, 14 57 C17 59, 22 55, 24 50 Z"
-            }
-            fill={`url(#${gradBodyId})`}
           />
           <path
             className={`ghost__arm ghost__arm--right${rightUp ? " is-raised" : ""}`}
-            d={
-              rightUp
-                ? "M58 46 C66 43, 71 35, 67 31 C64 28, 58 33, 55 40 Z"
-                : "M59 47 C67 49, 70 55, 66 57 C63 59, 58 55, 56 50 Z"
-            }
+            d={rightArmPath}
             fill={color}
           />
-          <path
-            d={
-              rightUp
-                ? "M58 46 C66 43, 71 35, 67 31 C64 28, 58 33, 55 40 Z"
-                : "M59 47 C67 49, 70 55, 66 57 C63 59, 58 55, 56 50 Z"
-            }
-            fill={`url(#${gradBodyId})`}
-          />
-        </>
+          <path d={CROWD_BODY_PATH} fill={color} />
+        </g>
       )}
 
-      {/* Silhueta limpa de fantasminha de lençol/pera com base ondulada suave (igual à imagem) */}
-      <path
-        d="M21 42 C21 22, 28 13, 40 13 C52 13, 59 22, 59 42 C59 54, 63 63, 61 68 C59 72, 54 71, 51 69 C48 67, 46 67, 44 70 C42 73, 38 73, 36 70 C34 67, 32 67, 29 69 C26 71, 21 72, 19 68 C17 63, 21 54, 21 42 Z"
-        fill={color}
-      />
-      <path
-        d="M21 42 C21 22, 28 13, 40 13 C52 13, 59 22, 59 42 C59 54, 63 63, 61 68 C59 72, 54 71, 51 69 C48 67, 46 67, 44 70 C42 73, 38 73, 36 70 C34 67, 32 67, 29 69 C26 71, 21 72, 19 68 C17 63, 21 54, 21 42 Z"
-        fill={`url(#${gradBodyId})`}
-      />
-      <ellipse cx="40" cy="24" rx="14" ry="9" fill={`url(#${gradGlowId})`} />
+      {/* Seamless 3D matte-vinyl shading clipped to the combined body + arms */}
+      <g clipPath={`url(#${clipId})`}>
+        <rect x="0" y="0" width="96" height="96" fill={`url(#${gradHighlightId})`} />
+        <rect x="0" y="0" width="96" height="96" fill={`url(#${gradBottomId})`} />
+        <ellipse cx="48" cy={isDj ? 33 : 22.5} rx="17" ry="8" fill={`url(#${gradSheenId})`} />
+      </g>
 
-      {/* Fone de ouvido branco/prata liso pro DJ */}
+      {/* DJ tiny hands resting forward toward the turntables */}
+      {isDj && (
+        <g className="ghost__dj-hands">
+          <path d={DJ_HAND_LEFT} fill="#000000" opacity="0.16" transform="translate(0, 1.5)" />
+          <path d={DJ_HAND_RIGHT} fill="#000000" opacity="0.16" transform="translate(0, 1.5)" />
+          <path d={DJ_HAND_LEFT} fill={color} />
+          <path d={DJ_HAND_LEFT} fill={`url(#${gradHighlightId})`} />
+          <path d={DJ_HAND_RIGHT} fill={color} />
+          <path d={DJ_HAND_RIGHT} fill={`url(#${gradHighlightId})`} />
+        </g>
+      )}
+
+      {/* Sleek white/silver over-ear headphones snugly hugging the DJ crown */}
       {isDj && (
         <g className="ghost__headphones">
           <path
-            d="M19 39 C19 19, 27 9, 40 9 C53 9, 61 19, 61 39"
-            stroke="#e4e7f2"
-            strokeWidth="4.6"
+            d="M 19 54 C 19 31.5, 29.5 25, 48 25 C 66.5 25, 77 31.5, 77 54"
+            stroke="#2a2d40"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <path
+            d="M 17 55 C 17 29.5, 28.5 22.5, 48 22.5 C 67.5 22.5, 79 29.5, 79 55"
+            stroke={`url(#${gradHpBandId})`}
+            strokeWidth="5"
             strokeLinecap="round"
           />
-          <rect x="14" y="32" width="7.5" height="16" rx="3.8" fill="#f1f3fa" />
-          <rect x="58.5" y="32" width="7.5" height="16" rx="3.8" fill="#f1f3fa" />
+          <rect x="17.8" y="46" width="3.8" height="16.5" rx="1.9" fill="#2b2d3f" />
+          <rect x="11.5" y="44" width="8" height="20.5" rx="4" fill={`url(#${gradHpCupId})`} />
+          <rect x="74.4" y="46" width="3.8" height="16.5" rx="1.9" fill="#2b2d3f" />
+          <rect x="76.5" y="44" width="8" height="20.5" rx="4" fill={`url(#${gradHpCupId})`} />
         </g>
       )}
 
-      {/* Dois olhinhos ovais verticais escuros minimalistas — sem boca e sem bochecha, igual à imagem */}
+      {/* Two simple solid dark vertical oval eyes — no mouth, no rosy cheeks, no sparkles */}
       {mood === "afk" ? (
-        <g stroke="#14121d" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M30 39 Q33 41.5 36 39" />
-          <path d="M44 39 Q47 41.5 50 39" />
+        <g stroke="#171524" strokeWidth="2.5" strokeLinecap="round">
+          <path d={`M 37 ${eyeY} Q 40.5 ${eyeY + 2.8} 44 ${eyeY}`} />
+          <path d={`M 52 ${eyeY} Q 55.5 ${eyeY + 2.8} 59 ${eyeY}`} />
         </g>
       ) : mood === "meh" ? (
-        <g stroke="#14121d" strokeWidth="2.6" strokeLinecap="round">
-          <line x1="30" y1="38" x2="36" y2="39.5" />
-          <line x1="50" y1="38" x2="44" y2="39.5" />
+        <g stroke="#171524" strokeWidth="2.6" strokeLinecap="round">
+          <line x1="37" y1={eyeY - 0.5} x2="44" y2={eyeY + 1} />
+          <line x1="59" y1={eyeY - 0.5} x2="52" y2={eyeY + 1} />
         </g>
       ) : (
         <g className="ghost__eyes">
-          <ellipse cx="34" cy="38.5" rx="2.7" ry="5.1" fill="#14121d" />
-          <ellipse cx="46" cy="38.5" rx="2.7" ry="5.1" fill="#14121d" />
+          <ellipse cx="40.5" cy={eyeY} rx="3.1" ry="5.5" fill="#171524" />
+          <ellipse cx="55.5" cy={eyeY} rx="3.1" ry="5.5" fill="#171524" />
         </g>
       )}
     </svg>
   );
+}
+
+function splitStaggeredRows(visible) {
+  const n = visible.length;
+  if (n <= 6) {
+    return [visible];
+  }
+  if (n <= 12) {
+    // Larger back row + slightly smaller front row so front ghosts nestle cleanly into the gaps
+    const backCount = n % 2 === 0 ? n / 2 + 1 : Math.ceil(n / 2);
+    const frontCount = n - backCount;
+    return [visible.slice(frontCount), visible.slice(0, frontCount)];
+  }
+  // 3 rows with natural staggered counts (e.g. 6 / 5 / 4 or 7 / 6 / 5)
+  const frontCount = Math.floor(n / 3);
+  const midCount = Math.round((n - frontCount) / 2);
+  const backCount = n - frontCount - midCount;
+  return [
+    visible.slice(n - backCount),
+    visible.slice(frontCount, frontCount + midCount),
+    visible.slice(0, frontCount),
+  ].filter((r) => r.length > 0);
 }
 
 export default function Dancefloor({ users, currentDjId, currentTrack, chatHistory, myId }) {
@@ -185,25 +307,10 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
     const visible = sorted.slice(0, MAX_VISIBLE_FLOOR);
     const overflow = Math.max(0, floorUsers.length - visible.length);
 
-    let splitRows = [];
-    if (visible.length <= 6) {
-      splitRows = [visible];
-    } else if (visible.length <= 12) {
-      const mid = Math.ceil(visible.length / 2);
-      splitRows = [visible.slice(mid), visible.slice(0, mid)];
-    } else {
-      const perRow = Math.ceil(visible.length / 3);
-      splitRows = [
-        visible.slice(perRow * 2),
-        visible.slice(perRow, perRow * 2),
-        visible.slice(0, perRow),
-      ].filter((r) => r.length > 0);
-    }
-
-    return { rows: splitRows, overflowCount: overflow };
+    return { rows: splitStaggeredRows(visible), overflowCount: overflow };
   }, [users, currentDjId, myId, recentBubbles, likedSet]);
 
-  function renderGhost(user, { isDj = false } = {}) {
+  function renderGhost(user, { isDj = false, slotIdx = 0, rowIdx = 0 } = {}) {
     const color = nameToColor(user.name);
     const hash = hashString(user.name);
     const danceClass = DANCE_STYLES[hash % DANCE_STYLES.length];
@@ -221,7 +328,20 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
     else if (isDj ? isPlaying : isLiked) mood = "happy";
 
     const activeDance = !isAfk && !isDisliked && isPlaying;
-    const isCheer = activeDance && (danceClass === "dance-cheer" || danceClass === "dance-hop" || isLiked);
+    const isCheer =
+      !isDj &&
+      activeDance &&
+      (danceClass === "dance-cheer" || danceClass === "dance-hop" || isLiked);
+
+    // Subtle organic wave offset for crowd ghosts so rows look naturally staggered, never a rigid grid
+    const staggerY = isDj ? 0 : ((slotIdx + rowIdx) % 2 === 0 ? -3 : 3) + ((hash % 3) - 1);
+
+    // DJ ghost uses gentle idle bob when playing so it never jumps into the video screen or lifts off the desk
+    const bodyAnimClass = isDj
+      ? "dance-idle"
+      : activeDance
+        ? danceClass
+        : "dance-idle";
 
     return (
       <div
@@ -233,12 +353,13 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
           "--ghost-color": color,
           "--dance-delay": `-${delaySec}s`,
           "--dance-duration": `${durationSec}s`,
+          ...(staggerY ? { transform: `translateY(${staggerY}px)` } : null),
         }}
       >
         {bubble && <div className="ghost__bubble">{bubble}</div>}
-        <div className={`ghost__body${activeDance ? ` ${danceClass}` : " dance-idle"}`}>
+        <div className={`ghost__body ${bodyAnimClass}`}>
           <GhostSvg
-            idKey={user.id.replace(/[^a-zA-Z0-9]/g, "")}
+            idKey={`${isDj ? "dj" : "fl"}-${user.id.replace(/[^a-zA-Z0-9]/g, "")}`}
             color={color}
             mood={mood}
             isDj={isDj}
@@ -246,9 +367,9 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
             poseVariant={hash % 4}
           />
         </div>
-        <span className="ghost__shadow" />
+        {!isDj && <span className="ghost__shadow" />}
         <span className="ghost__name">
-          {isDj ? `DJ ${user.name}` : user.name}
+          {isDj ? (/^dj\b/i.test(user.name) ? user.name : `DJ ${user.name}`) : user.name}
           {isAfk ? " (AFK)" : ""}
         </span>
       </div>
@@ -270,7 +391,7 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
               key={rowIdx}
               className={`dancefloor__row dancefloor__row--depth-${rows.length - 1 - rowIdx}`}
             >
-              {row.map((user) => renderGhost(user))}
+              {row.map((user, slotIdx) => renderGhost(user, { slotIdx, rowIdx }))}
             </div>
           ))}
         </div>
