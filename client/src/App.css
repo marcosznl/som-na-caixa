@@ -2965,3 +2965,155 @@
     width: 184px;
   }
 }
+
+/* ==========================================================================
+   Palco ilustrado oficial (/stage-bg.jpg) com alinhamento pixel-perfect
+   ========================================================================== */
+.room__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.room__live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 8px rgba(48, 209, 88, 0.75);
+  flex-shrink: 0;
+}
+
+.club-stage {
+  background: #08090f;
+}
+.club-stage__arena {
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at 50% 42%, #131524 0%, #08090f 78%);
+}
+
+/* Canvas 16:9 travado na proporção exata de /stage-bg.jpg */
+.stage-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  max-width: calc(100% * 1);
+  background: url("/stage-bg.jpg") center / 100% 100% no-repeat;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Garante que em telas ultrawide o canvas 16:9 respeite a altura disponível */
+@supports (width: min(100%, 100%)) {
+  .stage-canvas {
+    width: min(100%, calc((100svh - 104px) * 16 / 9));
+  }
+}
+
+/* Telão do YouTube encaixado exatamente dentro da moldura metálica da arte */
+.stage-canvas__screen {
+  position: absolute;
+  left: 28.4%;
+  top: 18.2%;
+  width: 43.2%;
+  height: 36.2%;
+  z-index: 3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #050508;
+}
+.stage-canvas__screen .player {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+.stage-canvas__screen.is-compact {
+  opacity: 0.14;
+  transition: opacity 0.25s ease;
+}
+
+/* DJ Ghost posicionado exatamente atrás da mesa de DJ ilustrada */
+.stage-canvas__dj {
+  position: absolute;
+  left: 50%;
+  top: 47.5%;
+  transform: translateX(-50%);
+  z-index: 4;
+  pointer-events: none;
+}
+.stage-canvas__dj .ghost--dj {
+  width: clamp(58px, 7.6cqw, 88px);
+}
+.stage-canvas__dj .ghost__body {
+  width: clamp(52px, 6.8cqw, 78px);
+  height: clamp(56px, 7.2cqw, 82px);
+  clip-path: inset(0 0 22% 0);
+}
+.stage-canvas__dj .ghost__shadow,
+.stage-canvas__dj .ghost__name {
+  display: none;
+}
+
+/* Pista de fantasminhas posicionada sobre o piso 3D da arte */
+.stage-canvas__crowd {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 2.5%;
+  height: 34%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.stage-canvas__crowd .dancefloor__row {
+  gap: clamp(10px, 2.2cqw, 26px);
+}
+.stage-canvas__crowd .ghost {
+  width: clamp(54px, 7.4cqw, 84px);
+}
+.stage-canvas__crowd .ghost__body {
+  width: clamp(46px, 6.4cqw, 74px);
+  height: clamp(50px, 7cqw, 80px);
+}
+.stage-canvas__crowd .ghost__name {
+  font-size: clamp(10px, 1.15cqw, 12.5px);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* Botões de voto Curti (verde) e Meh (vermelho) estilo plug.dj */
+.vote-bar__btn--up {
+  color: #30d158;
+  border-color: rgba(48, 209, 88, 0.28);
+}
+.vote-bar__btn--up.is-active {
+  background: rgba(48, 209, 88, 0.18);
+  border-color: #30d158;
+  color: #30d158;
+}
+.vote-bar__btn--down {
+  color: #ff453a;
+  border-color: rgba(255, 69, 58, 0.28);
+}
+.vote-bar__btn--down.is-active {
+  background: rgba(255, 69, 58, 0.18);
+  border-color: #ff453a;
+  color: #ff453a;
+}
+
+@media (max-width: 920px) {
+  .club-stage__arena {
+    min-height: 0;
+    padding: 0;
+  }
+  .stage-canvas {
+    width: 100%;
+  }
+}

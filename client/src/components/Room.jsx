@@ -101,7 +101,12 @@ export default function Room({ roomState, myId, onLeave }) {
       <header className="room__header room__header--plugdj">
         <div className="room__header-left">
           <h1>Som na Caixa</h1>
-          {roomName && <span className="room__name">{roomName}</span>}
+          {roomName && (
+            <span className="room__name">
+              <span className="room__live-dot" aria-hidden="true" />
+              {roomName}
+            </span>
+          )}
           {isPrivate && <span className="room__private-badge">Privada</span>}
         </div>
 
@@ -125,46 +130,29 @@ export default function Room({ roomState, myId, onLeave }) {
           style={{ "--stage-accent": stageAccent }}
         >
           <div className="club-stage__arena">
-            <div className="club-stage__backdrop" aria-hidden="true">
-              <div className="club-stage__truss">
-                <span className="club-stage__lamp club-stage__lamp--cyan" />
-                <span className="club-stage__lamp club-stage__lamp--violet" />
-                <span className="club-stage__lamp club-stage__lamp--violet" />
-                <span className="club-stage__lamp club-stage__lamp--cyan" />
+            {/* Canvas 16:9 travado na arte oficial do palco — garante alinhamento
+                exato do telão, DJ atrás da mesa e pista em qualquer monitor */}
+            <div className="stage-canvas">
+              <div className={`stage-canvas__screen${compactMode && currentTrack ? " is-compact" : ""}`}>
+                <Player
+                  currentTrack={currentTrack}
+                  isCurrentDj={isCurrentDj}
+                  volume={volume}
+                  muted={muted}
+                  compactMode={compactMode}
+                  resyncToken={resyncToken}
+                  onUnmute={() => setMuted(false)}
+                />
               </div>
-              <div className="club-stage__beam club-stage__beam--left" />
-              <div className="club-stage__beam club-stage__beam--right" />
-              <div className="club-stage__speaker club-stage__speaker--left" />
-              <div className="club-stage__speaker club-stage__speaker--right" />
-              <div className="club-stage__sub club-stage__sub--left" />
-              <div className="club-stage__sub club-stage__sub--right" />
-              <div className="club-stage__riser" />
-              <div className="club-stage__riser club-stage__riser--lower" />
-              <div className="dancefloor__spotlight" />
-              <div className="dancefloor__grid" />
-            </div>
 
-            {/* Telão centralizado no topo do palco */}
-            <div className={`club-stage__screen${compactMode && currentTrack ? " is-compact" : ""}`}>
-              <Player
+              <Dancefloor
+                users={users}
+                currentDjId={currentDjId}
                 currentTrack={currentTrack}
-                isCurrentDj={isCurrentDj}
-                volume={volume}
-                muted={muted}
-                compactMode={compactMode}
-                resyncToken={resyncToken}
-                onUnmute={() => setMuted(false)}
+                chatHistory={chatHistory}
+                myId={myId}
               />
             </div>
-
-            {/* Cabine do DJ + Pista larga de fantasminhas */}
-            <Dancefloor
-              users={users}
-              currentDjId={currentDjId}
-              currentTrack={currentTrack}
-              chatHistory={chatHistory}
-              myId={myId}
-            />
 
             {/* Gaveta sobreposta de fila e playlists */}
             {showDrawer && (
