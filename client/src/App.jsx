@@ -12,6 +12,7 @@ const EMPTY_ROOM_STATE = {
   roomId: null,
   roomName: "",
   isPrivate: false,
+  hostId: null,
   users: [],
   booth: [],
   currentDjId: null,
@@ -85,6 +86,22 @@ export default function App() {
           : { ...current, chatHistory: [...current.chatHistory, message].slice(-100) }
       );
     }
+    function handleChatReaction({ messageId, reactions }) {
+      setRoomState((current) => ({
+        ...current,
+        chatHistory: current.chatHistory.map((item) =>
+          item.id === messageId ? { ...item, reactions } : item
+        ),
+      }));
+    }
+    function handleChatPollUpdated({ messageId, poll }) {
+      setRoomState((current) => ({
+        ...current,
+        chatHistory: current.chatHistory.map((item) =>
+          item.id === messageId ? { ...item, poll } : item
+        ),
+      }));
+    }
     function handleHistory(playHistory) {
       merge({ playHistory });
     }
@@ -126,6 +143,8 @@ export default function App() {
       "users:sync": handleUsers,
       "chat:sync": handleChatSync,
       "chat:new": handleChatNew,
+      "chat:reaction": handleChatReaction,
+      "chat:pollUpdated": handleChatPollUpdated,
       "history:sync": handleHistory,
       "queue:sync": handleQueue,
       "lobby:sync": handleLobbySync,

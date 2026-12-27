@@ -11,6 +11,7 @@ import {
   addUser,
   removeUser,
   setUserIcon,
+  setUserStatus,
   joinBooth,
   leaveBooth,
   advanceQueue,
@@ -20,6 +21,8 @@ import {
   popNextFromQueue,
   getCurrentDjId,
   pushChatMessage,
+  toggleChatReaction,
+  voteChatPoll,
   pushPlayHistory,
   toggleVote,
   shouldSkip,
@@ -57,6 +60,8 @@ const MAX_CHAT_LENGTH = 300;
 const MAX_ROOMS = 100;
 const TOO_FAST = "Calma, você está fazendo isso rápido demais. Espere alguns segundos.";
 const ALLOWED_REACTIONS = ["🔥", "💃", "👍", "😂", "❤️"];
+const ALLOWED_CHAT_REACTIONS = ["❤️", "😂", "🔥", "👍"];
+const ALLOWED_STATUSES = ["listening", "vibing", "afk"];
 const AVAILABLE_ICONS = [
   "😀", "😎", "🤖", "🐱", "🐶", "🦊", "🐼", "🦄",
   "👾", "🎮", "🔥", "⚡", "🌟", "🍕", "⚽", "🎸",
@@ -512,6 +517,33 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("user:setStatus", (status) => {
+    if (!ALLOWED_STATUSES.includes(status) || !allow("icon")) return;
+    const room = getRoomOf(socket.id);
+    if (room && setUserStatus(room.state, socket.id, status)) {
+      broadcastUsers(room);
+    }
+  });
+
+  // Moderação leve: o anfitrião da sala pode tirar um DJ da fila.
+  socket.on("booth:kick", (targetId) => {
+    const room = getRoomOf(socket.id);
+    if (!room || room.state.hostId !== socket.id) return;
+    if (typeof targetId !== "string" || targetId === socket.id) return;
+    const targetUser = room.state.users.get(targetId);
+    const { removed, wasCurrentDj } = leaveBooth(room.state, targetId);
+    if (!removed) return;
+    sendQueue(room, targetId);
+    if (targetUser) {
+      postSystem(room, "dj", `${targetUser.name} foi removido da fila pelo anfitrião.`);
+    }
+    if (wasCurrentDj) {
+      moveToNextDj(room);
+    } else {
+      broadcastState(room);
+    }
+  });
+
   socket.on("booth:join", () => {
     const room = getRoomOf(socket.id);
     if (!room) return;
@@ -674,12 +706,17 @@ io.on("connection", (socket) => {
     moveToNextDj(room);
   });
 
-  // O DJ pode pular a própria música na hora. Os outros votam (ver
-  // track:vote), e a música é pulada quando metade de quem ouve votar.
+  // O DJ pode pular a própria música na hora, e o anfitrião da sala também
+  // pode pular caso uma música trave ou precise moderar.
   socket.on("track:skip", () => {
     const room = getRoomOf(socket.id);
     if (!room || !room.state.currentTrack) return;
-    if (room.state.currentTrack.djId !== socket.id) return;
+    const isDj = room.state.currentTrack.djId === socket.id;
+    const isHost = room.state.hostId === socket.id;
+    if (!isDj && !isHost) return;
+    if (!isDj && isHost) {
+      postSystem(room, "skip", `O anfitrião pulou: ${room.state.currentTrack.title}`);
+    }
     moveToNextDj(room);
   });
 
@@ -692,18 +729,83 @@ io.on("connection", (socket) => {
     broadcastState(room);
   });
 
-  socket.on("chat:message", (text, ack) => {
+  socket.on("chat:message", (payload, ack) => {
     const room = getRoomOf(socket.id);
     const user = room?.state.users.get(socket.id);
     if (!user) return;
-    const clean = String(text || "").trim().slice(0, MAX_CHAT_LENGTH);
+    const rawText = typeof payload === "string" ? payload : payload?.text;
+    const replyToId = typeof payload === "object" && payload ? payload.replyTo : null;
+    const clean = String(rawText || "").trim().slice(0, MAX_CHAT_LENGTH);
     if (!clean) return;
     if (!allow("chat")) {
       ack?.({ error: TOO_FAST });
       return;
     }
-    postChat(room, { author: user.name, authorId: user.id, text: clean });
+
+    // Comando /enquete: /enquete Pergunta | Opção 1 | Opção 2  (ou só Opção 1 | Opção 2)
+    if (clean.toLowerCase().startsWith("/enquete ")) {
+      const parts = clean
+        .slice("/enquete ".length)
+        .split("|")
+        .map((p) => p.trim())
+        .filter(Boolean);
+      if (parts.length < 2) {
+        ack?.({ error: "Use: /enquete Pergunta | Opção 1 | Opção 2 (pelo menos 2 opções)." });
+        return;
+      }
+      const hasQuestion = parts.length >= 3;
+      const question = hasQuestion ? parts[0].slice(0, 120) : "Enquete rápida";
+      const options = (hasQuestion ? parts.slice(1) : parts).slice(0, 5).map((label) => ({
+        label: label.slice(0, 60),
+        votes: [],
+      }));
+      postChat(room, {
+        author: user.name,
+        authorId: user.id,
+        text: question,
+        poll: { question, options },
+      });
+      ack?.({ ok: true });
+      return;
+    }
+
+    let replyTo = null;
+    if (typeof replyToId === "string") {
+      const original = room.state.chatHistory.find((item) => item.id === replyToId && !item.system);
+      if (original) {
+        replyTo = {
+          id: original.id,
+          author: original.author,
+          text: original.text.slice(0, 80),
+        };
+      }
+    }
+
+    postChat(room, {
+      author: user.name,
+      authorId: user.id,
+      text: clean,
+      ...(replyTo ? { replyTo } : {}),
+    });
     ack?.({ ok: true });
+  });
+
+  socket.on("chat:react", ({ messageId, emoji } = {}) => {
+    const room = getRoomOf(socket.id);
+    if (!room || !ALLOWED_CHAT_REACTIONS.includes(emoji) || !allow("reaction")) return;
+    const reactions = toggleChatReaction(room.state, messageId, socket.id, emoji);
+    if (reactions) {
+      io.to(room.id).emit("chat:reaction", { messageId, reactions });
+    }
+  });
+
+  socket.on("chat:pollVote", ({ messageId, optionIndex } = {}) => {
+    const room = getRoomOf(socket.id);
+    if (!room || !allow("vote")) return;
+    const poll = voteChatPoll(room.state, messageId, socket.id, optionIndex);
+    if (poll) {
+      io.to(room.id).emit("chat:pollUpdated", { messageId, poll });
+    }
   });
 
   // Reação rápida (emoji flutuante) — não faz parte do estado da sala, é só

@@ -10,17 +10,27 @@ const MAX_QUEUE_PER_USER = 20;
 
 export function createRoomState() {
   return {
-    users: new Map(), // socketId -> { id, name, queue: [{videoId, title}] }
+    users: new Map(), // socketId -> { id, name, icon, status, queue: [{videoId, title}] }
+    hostId: null, // socketId do anfitrião (quem criou a sala)
     booth: [], // array de socketId, ordem da fila de DJs
     currentDjIndex: -1, // índice em `booth` de quem está tocando agora
     currentTrack: null, // { videoId, title, startedAt, djId, djName, historyId, up, down, skip }
-    chatHistory: [], // { id, author, text, at }
+    chatHistory: [], // { id, author, text, at, replyTo?, reactions?, poll? }
     playHistory: [], // { id, videoId, title, djName, startedAt, up, down }, mais recente primeiro
   };
 }
 
 export function addUser(state, socketId, name, icon) {
-  state.users.set(socketId, { id: socketId, name, icon: icon || null, queue: [] });
+  state.users.set(socketId, {
+    id: socketId,
+    name,
+    icon: icon || null,
+    status: "listening",
+    queue: [],
+  });
+  if (!state.hostId) {
+    state.hostId = socketId;
+  }
 }
 
 // Retorna false se a pessoa não estiver mais na sala (ex: desconectou logo
@@ -32,9 +42,20 @@ export function setUserIcon(state, socketId, icon) {
   return true;
 }
 
+export function setUserStatus(state, socketId, status) {
+  const user = state.users.get(socketId);
+  if (!user) return false;
+  user.status = status;
+  return true;
+}
+
 export function removeUser(state, socketId) {
   state.users.delete(socketId);
   removeVotesOf(state, socketId);
+  if (state.hostId === socketId) {
+    const nextUser = state.users.keys().next().value ?? null;
+    state.hostId = nextUser;
+  }
   const boothIndex = state.booth.indexOf(socketId);
   const wasCurrentDj = boothIndex !== -1 && boothIndex === state.currentDjIndex;
 
@@ -149,6 +170,41 @@ export function pushChatMessage(state, message) {
   }
 }
 
+// Alterna uma reação em uma mensagem do chat. Retorna o mapa atualizado de
+// reações (emoji -> array de socketId) ou null se a mensagem não existir.
+export function toggleChatReaction(state, messageId, socketId, emoji) {
+  const message = state.chatHistory.find((item) => item.id === messageId && !item.system);
+  if (!message) return null;
+  if (!message.reactions) message.reactions = {};
+  const list = message.reactions[emoji] ?? [];
+  if (list.includes(socketId)) {
+    const next = list.filter((id) => id !== socketId);
+    if (next.length === 0) delete message.reactions[emoji];
+    else message.reactions[emoji] = next;
+  } else {
+    message.reactions[emoji] = [...list, socketId];
+  }
+  return message.reactions;
+}
+
+// Registra ou troca o voto em uma enquete do chat.
+export function voteChatPoll(state, messageId, socketId, optionIndex) {
+  const message = state.chatHistory.find((item) => item.id === messageId && item.poll);
+  if (!message) return null;
+  const { options } = message.poll;
+  if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= options.length) {
+    return null;
+  }
+  const alreadyVoted = options[optionIndex].votes.includes(socketId);
+  for (const option of options) {
+    option.votes = option.votes.filter((id) => id !== socketId);
+  }
+  if (!alreadyVoted) {
+    options[optionIndex].votes = [...options[optionIndex].votes, socketId];
+  }
+  return message.poll;
+}
+
 // Registra uma música que começou a tocar no histórico (mais recente primeiro).
 export function pushPlayHistory(state, entry) {
   state.playHistory.unshift(entry);
@@ -215,6 +271,7 @@ export function serializeState(state) {
   const currentDjId = getCurrentDjId(state);
   const track = state.currentTrack;
   return {
+    hostId: state.hostId,
     booth: state.booth
       .map((id) => state.users.get(id))
       .filter(Boolean)
@@ -228,6 +285,7 @@ export function serializeState(state) {
           duration: track.duration,
           djId: track.djId,
           djName: track.djName,
+          historyId: track.historyId,
           up: track.up,
           down: track.down,
           skip: track.skip,
@@ -238,5 +296,10 @@ export function serializeState(state) {
 }
 
 export function serializeUsers(state) {
-  return Array.from(state.users.values()).map(({ id, name, icon }) => ({ id, name, icon }));
+  return Array.from(state.users.values()).map(({ id, name, icon, status }) => ({
+    id,
+    name,
+    icon,
+    status: status || "listening",
+  }));
 }
