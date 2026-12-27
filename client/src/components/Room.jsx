@@ -11,6 +11,8 @@ import IconPicker from "./IconPicker";
 import VoteBar from "./VoteBar";
 import InviteButton from "./InviteButton";
 import UsersPopover from "./UsersPopover";
+import { nameToColor, initialOf } from "../nameColor";
+import { playTurnChime } from "../sound";
 
 export default function Room({ roomState, myId, onLeave }) {
   const {
@@ -22,6 +24,7 @@ export default function Room({ roomState, myId, onLeave }) {
     playHistory,
     roomName,
     isPrivate,
+    hostId,
     myQueue,
   } = roomState;
   const isCurrentDj = currentDjId === myId;
@@ -42,8 +45,10 @@ export default function Room({ roomState, myId, onLeave }) {
     return () => observer.disconnect();
   }, []);
 
+  // Toca um alerta sonoro suave e pisca o título da aba quando chega a sua vez.
   useEffect(() => {
     if (needsFirstSong) {
+      playTurnChime();
       let show = true;
       document.title = "🎤 Sua vez de tocar!";
       const interval = setInterval(() => {
@@ -60,6 +65,13 @@ export default function Room({ roomState, myId, onLeave }) {
       document.title = "Som na Caixa";
     };
   }, []);
+
+  // Pessoas que deram 👍 na música atual ("Curtindo agora" estilo plug.dj).
+  const vibingUsers = currentTrack
+    ? currentTrack.up
+        .map((id) => users.find((u) => u.id === id))
+        .filter(Boolean)
+    : [];
 
   return (
     <div className="room">
@@ -78,6 +90,7 @@ export default function Room({ roomState, myId, onLeave }) {
             users={users}
             booth={booth}
             currentDjId={currentDjId}
+            hostId={hostId}
             myId={myId}
           />
           <IconPicker currentIcon={me?.icon} />
@@ -95,17 +108,45 @@ export default function Room({ roomState, myId, onLeave }) {
             {currentTrack && <VoteBar currentTrack={currentTrack} myId={myId} />}
             <ReactionBar />
           </div>
+          {vibingUsers.length > 0 && (
+            <div className="vibing-bar">
+              <span className="vibing-bar__label">🔥 Curtindo agora</span>
+              <div className="vibing-bar__avatars">
+                {vibingUsers.map((user) => {
+                  const color = nameToColor(user.name);
+                  return (
+                    <span
+                      key={user.id}
+                      className="vibing-bar__chip"
+                      title={user.name}
+                    >
+                      <span
+                        className="vibing-bar__avatar"
+                        style={{ background: user.icon ? "var(--surface-secondary)" : color }}
+                      >
+                        {user.icon || initialOf(user.name)}
+                      </span>
+                      <span className="vibing-bar__name" style={{ color }}>
+                        {user.name}
+                      </span>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <DjBooth
             booth={booth}
             currentDjId={currentDjId}
             currentTrack={currentTrack}
+            hostId={hostId}
             myId={myId}
             myQueue={myQueue}
           />
         </main>
         <aside className="room__sidebar">
-          <Chat messages={chatHistory} height={playerHeight} users={users} />
-          <History history={playHistory} isInBooth={isInBooth} />
+          <Chat messages={chatHistory} height={playerHeight} users={users} myId={myId} />
+          <History history={playHistory} currentTrack={currentTrack} isInBooth={isInBooth} />
         </aside>
       </div>
     </div>

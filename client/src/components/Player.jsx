@@ -29,6 +29,7 @@ export default function Player({ currentTrack, isCurrentDj }) {
   const [unmuteTrackId, setUnmuteTrackId] = useState(null);
   const [volume, setVolume] = useState(readStoredVolume);
   const [muted, setMuted] = useState(false);
+  const [compactMode, setCompactMode] = useState(false);
   const needsUnmute = Boolean(currentTrack && unmuteTrackId === currentTrack.videoId);
 
   const volumeRef = useRef(volume);
@@ -167,7 +168,11 @@ export default function Player({ currentTrack, isCurrentDj }) {
 
   return (
     <div className="player-shell">
-      <div className={`player${justChanged ? " player--flash" : ""}`}>
+      <div
+        className={`player${justChanged ? " player--flash" : ""}${
+          compactMode && currentTrack ? " player--compact" : ""
+        }`}
+      >
         <div className="player__frame" ref={containerRef} />
         {!currentTrack && (
           <div className="player__placeholder">Aguardando o DJ escolher uma música…</div>
@@ -208,14 +213,24 @@ export default function Player({ currentTrack, isCurrentDj }) {
               aria-label="Volume"
             />
           </div>
-          <button
-            type="button"
-            className="btn btn--small"
-            onClick={handleResync}
-            title="Sincronizar com o tempo exato da sala"
-          >
-            ↻ Sincronizar
-          </button>
+          <div className="player-controls__actions">
+            <button
+              type="button"
+              className="btn btn--small"
+              onClick={() => setCompactMode((prev) => !prev)}
+              title="Alternar entre vídeo completo e modo só áudio"
+            >
+              {compactMode ? "🎬 Vídeo" : "🎵 Só áudio"}
+            </button>
+            <button
+              type="button"
+              className="btn btn--small"
+              onClick={handleResync}
+              title="Sincronizar com o tempo exato da sala"
+            >
+              ↻ Sincronizar
+            </button>
+          </div>
         </div>
       )}
     </div>
