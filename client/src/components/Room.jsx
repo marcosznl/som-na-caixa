@@ -146,7 +146,7 @@ export default function Room({ roomState, myId, onLeave }) {
         </main>
         <aside className="room__sidebar">
           <Chat messages={chatHistory} height={stageHeight} users={users} myId={myId} />
-          <History history={playHistory} currentTrack={currentTrack} isInBooth={isInBooth} />
+          <History history={playHistory} isInBooth={isInBooth} />
         </aside>
       </div>
     </div>
