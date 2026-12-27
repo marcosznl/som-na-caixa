@@ -170,17 +170,27 @@ export default function Room({ roomState, myId, onLeave }) {
             <div className="club-hud__left">
               <button
                 type="button"
-                className={isInBooth ? "btn btn--danger btn--small" : "btn btn--primary btn--small"}
+                className={
+                  isInBooth
+                    ? "btn btn--danger btn--small club-hud__btn"
+                    : "btn btn--primary btn--small club-hud__btn club-hud__btn--queue"
+                }
                 onClick={handleToggleBooth}
               >
+                <svg className="hud-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                  <path d="M2.5 4.5h8M2.5 8h6M2.5 11.5h5M11.5 8.5v4M9.5 10.5h4" />
+                </svg>
                 {isInBooth ? "Sair da fila" : "Entrar na fila"}
               </button>
               <button
                 type="button"
-                className={`btn btn--small${showDrawer ? " is-active-pill" : ""}`}
+                className={`btn btn--small club-hud__btn${showDrawer ? " is-active-pill" : ""}`}
                 onClick={() => setDrawerOpen((prev) => !prev)}
               >
-                {isInBooth ? `Minha fila (${myQueue.length})` : "Playlists"}
+                <svg className="hud-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3 4.5h10M3 8h10M3 11.5h7" />
+                </svg>
+                {isInBooth ? `Minha fila (${myQueue.length})` : "Minhas playlists"}
               </button>
             </div>
 
@@ -193,7 +203,15 @@ export default function Room({ roomState, myId, onLeave }) {
                   aria-label={muted || volume === 0 ? "Ativar som" : "Silenciar"}
                   title={muted || volume === 0 ? "Ativar som" : "Silenciar"}
                 >
-                  {muted || volume === 0 ? "🔇" : volume < 45 ? "🔉" : "🔊"}
+                  {muted || volume === 0 ? (
+                    <svg className="hud-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2.5 6h2.8L8.5 3.5v9L5.3 10H2.5V6zM11 6l3 4M14 6l-3 4" />
+                    </svg>
+                  ) : (
+                    <svg className="hud-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2.5 6h2.8L8.5 3.5v9L5.3 10H2.5V6zM11 5.8a3.2 3.2 0 0 1 0 4.4M12.8 4a5.6 5.6 0 0 1 0 8" />
+                    </svg>
+                  )}
                 </button>
                 <input
                   type="range"
@@ -212,18 +230,21 @@ export default function Room({ roomState, myId, onLeave }) {
                 <>
                   <button
                     type="button"
-                    className="btn btn--small"
-                    onClick={() => setCompactMode((prev) => !prev)}
-                  >
-                    {compactMode ? "Vídeo" : "Só áudio"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn--small"
+                    className="btn btn--small club-hud__btn"
                     onClick={() => setResyncToken((n) => n + 1)}
                     title="Sincronizar com o tempo exato da sala"
                   >
+                    <svg className="hud-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M13 8a5 5 0 1 1-1.3-3.4M13 3v2.5h-2.5" />
+                    </svg>
                     Sincronizar
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn--small club-hud__btn${compactMode ? " is-active-pill" : ""}`}
+                    onClick={() => setCompactMode((prev) => !prev)}
+                  >
+                    {compactMode ? "Vídeo" : "Só áudio"}
                   </button>
                 </>
               )}
@@ -234,7 +255,7 @@ export default function Room({ roomState, myId, onLeave }) {
               {canSkipCurrent && (
                 <button
                   type="button"
-                  className="btn btn--small"
+                  className="btn btn--small club-hud__btn"
                   onClick={() => socket.emit("track:skip")}
                 >
                   Pular
