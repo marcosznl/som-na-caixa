@@ -6,7 +6,6 @@ import DjBooth, { BoothSidebar } from "./DjBooth";
 import Chat from "./Chat";
 import History from "./History";
 import UsersPanel from "./UsersPanel";
-import ThemeToggle from "./ThemeToggle";
 import ProgressBar from "./ProgressBar";
 import VoteBar from "./VoteBar";
 import InviteButton from "./InviteButton";
@@ -119,7 +118,6 @@ export default function Room({ roomState, myId, onLeave }) {
           <button className="btn btn--small" onClick={onLeave}>
             Trocar de sala
           </button>
-          <ThemeToggle />
         </div>
       </header>
 

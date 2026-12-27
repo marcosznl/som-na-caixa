@@ -21,89 +21,186 @@ function hashString(str) {
   return Math.abs(hash);
 }
 
-function GhostSvg({ color, mood, isDj, isCheer }) {
+function GhostSvg({ idKey, color, mood, isDj, isCheer }) {
+  const gradBodyId = `ghost-body-${idKey}`;
+  const gradRimId = `ghost-rim-${idKey}`;
+  const gradGlossId = `ghost-gloss-${idKey}`;
+
   return (
     <svg
       className="ghost__svg"
-      viewBox="0 0 64 70"
+      viewBox="0 0 80 84"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <ellipse
-        className={`ghost__arm ghost__arm--left${isCheer ? " is-raised" : ""}`}
-        cx="11"
-        cy={isCheer ? "32" : "41"}
-        rx="5.5"
-        ry="4"
-        transform={isCheer ? "rotate(-32 11 32)" : "rotate(20 11 41)"}
-        fill={color}
-      />
-      <ellipse
-        className={`ghost__arm ghost__arm--right${isCheer ? " is-raised" : ""}`}
-        cx="53"
-        cy={isCheer ? "32" : "41"}
-        rx="5.5"
-        ry="4"
-        transform={isCheer ? "rotate(32 53 32)" : "rotate(-20 53 41)"}
-        fill={color}
-      />
-
-      {/* Corpo com sombreamento 3D suave estilo vinyl/glass */}
       <defs>
-        <radialGradient id={`ghost-grad-${color.replace(/[^a-zA-Z0-9]/g, "")}`} cx="38%" cy="24%" r="72%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
-          <stop offset="48%" stopColor={color} stopOpacity="0" />
+        {/* Brilho 3D suave estilo vinyl/clay */}
+        <radialGradient id={gradBodyId} cx="36%" cy="24%" r="74%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.46" />
+          <stop offset="38%" stopColor="#ffffff" stopOpacity="0.08" />
+          <stop offset="72%" stopColor="#000000" stopOpacity="0.04" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.34" />
+        </radialGradient>
+        <linearGradient id={gradRimId} x1="40" y1="10" x2="40" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.32" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+        </linearGradient>
+        <radialGradient id={gradGlossId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
+
+      {/* Bracinhos fofos e rechonchudos integrados ao corpo */}
+      <g className={`ghost__arm ghost__arm--left${isCheer ? " is-raised" : ""}`}>
+        <path
+          d={
+            isCheer
+              ? "M20 44 C11 40, 6 31, 11 26 C15 22, 22 28, 24 36 Z"
+              : "M19 45 C10 47, 7 54, 12 58 C16 61, 22 56, 23 49 Z"
+          }
+          fill={color}
+        />
+        <path
+          d={
+            isCheer
+              ? "M20 44 C11 40, 6 31, 11 26 C15 22, 22 28, 24 36 Z"
+              : "M19 45 C10 47, 7 54, 12 58 C16 61, 22 56, 23 49 Z"
+          }
+          fill={`url(#${gradBodyId})`}
+        />
+      </g>
+      <g className={`ghost__arm ghost__arm--right${isCheer ? " is-raised" : ""}`}>
+        <path
+          d={
+            isCheer
+              ? "M60 44 C69 40, 74 31, 69 26 C65 22, 58 28, 56 36 Z"
+              : "M61 45 C70 47, 73 54, 68 58 C64 61, 58 56, 57 49 Z"
+          }
+          fill={color}
+        />
+        <path
+          d={
+            isCheer
+              ? "M60 44 C69 40, 74 31, 69 26 C65 22, 58 28, 56 36 Z"
+              : "M61 45 C70 47, 73 54, 68 58 C64 61, 58 56, 57 49 Z"
+          }
+          fill={`url(#${gradBodyId})`}
+        />
+      </g>
+
+      {/* Silhueta gordinha de sino com 3 ondas bem macias na base (igual ao mockup) */}
       <path
-        d="M14 34C14 20.5 22 12 32 12C42 12 50 20.5 50 34V57.5C50 59.5 47.7 60.6 46.1 59.3L43 56.8C41.8 55.8 40.1 55.8 38.9 56.8L35.2 59.8C33.4 61.2 30.6 61.2 28.8 59.8L25.1 56.8C23.9 55.8 22.2 55.8 21 56.8L17.9 59.3C16.3 60.6 14 59.5 14 57.5V34Z"
+        d="M16 42 C16 22, 25 12, 40 12 C55 12, 64 22, 64 42 C64 55, 66 64, 63 70 C60 75, 54 75, 50 71 C47 68, 45 68, 43 71 C41 75, 39 75, 37 71 C35 68, 33 68, 30 71 C26 75, 20 75, 17 70 C14 64, 16 55, 16 42 Z"
         fill={color}
       />
       <path
-        d="M14 34C14 20.5 22 12 32 12C42 12 50 20.5 50 34V57.5C50 59.5 47.7 60.6 46.1 59.3L43 56.8C41.8 55.8 40.1 55.8 38.9 56.8L35.2 59.8C33.4 61.2 30.6 61.2 28.8 59.8L25.1 56.8C23.9 55.8 22.2 55.8 21 56.8L17.9 59.3C16.3 60.6 14 59.5 14 57.5V34Z"
-        fill={`url(#ghost-grad-${color.replace(/[^a-zA-Z0-9]/g, "")})`}
+        d="M16 42 C16 22, 25 12, 40 12 C55 12, 64 22, 64 42 C64 55, 66 64, 63 70 C60 75, 54 75, 50 71 C47 68, 45 68, 43 71 C41 75, 39 75, 37 71 C35 68, 33 68, 30 71 C26 75, 20 75, 17 70 C14 64, 16 55, 16 42 Z"
+        fill={`url(#${gradBodyId})`}
+      />
+      <path
+        d="M16 42 C16 22, 25 12, 40 12 C55 12, 64 22, 64 42 C64 55, 66 64, 63 70 C60 75, 54 75, 50 71 C47 68, 45 68, 43 71 C41 75, 39 75, 37 71 C35 68, 33 68, 30 71 C26 75, 20 75, 17 70 C14 64, 16 55, 16 42 Z"
+        stroke={`url(#${gradRimId})`}
+        strokeWidth="1.2"
       />
 
-      <ellipse cx="26" cy="23" rx="6" ry="3.5" transform="rotate(-24 26 23)" fill="rgba(255,255,255,0.28)" />
+      {/* Reflexo especular suave na testa */}
+      <ellipse
+        cx="31"
+        cy="24"
+        rx="11"
+        ry="6.5"
+        transform="rotate(-22 31 24)"
+        fill={`url(#${gradGlossId})`}
+      />
 
+      {/* Fone de ouvido branco encorpado para o DJ */}
       {isDj && (
         <g className="ghost__headphones">
           <path
-            d="M13 31C13 17.5 21 9 32 9C43 9 51 17.5 51 31"
-            stroke="#f5f5f7"
-            strokeWidth="3.4"
+            d="M15 39 C15 19, 25 8, 40 8 C55 8, 65 19, 65 39"
+            stroke="#e8eaf2"
+            strokeWidth="5.2"
             strokeLinecap="round"
           />
-          <rect x="8.5" y="26.5" width="6.5" height="12" rx="3.2" fill="#f5f5f7" />
-          <rect x="49" y="26.5" width="6.5" height="12" rx="3.2" fill="#f5f5f7" />
+          <path
+            d="M17 37 C17 19, 26 9.5, 40 9.5 C54 9.5, 63 19, 63 37"
+            stroke="#ffffff"
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          <rect x="9.5" y="32" width="9" height="17" rx="4.5" fill="#f2f3f8" stroke="#c8ccdc" strokeWidth="1" />
+          <rect x="61.5" y="32" width="9" height="17" rx="4.5" fill="#f2f3f8" stroke="#c8ccdc" strokeWidth="1" />
+          <rect x="16.5" y="34.5" width="3" height="12" rx="1.5" fill="#2c2e3e" />
+          <rect x="60.5" y="34.5" width="3" height="12" rx="1.5" fill="#2c2e3e" />
         </g>
       )}
 
+      {/* Bochechas rosadas fofas */}
+      {mood !== "afk" && mood !== "meh" && (
+        <g opacity="0.34">
+          <ellipse cx="25.5" cy="45.5" rx="4.5" ry="2.6" fill="#ff7eb6" />
+          <ellipse cx="54.5" cy="45.5" rx="4.5" ry="2.6" fill="#ff7eb6" />
+        </g>
+      )}
+
+      {/* Olhos e boquinha estilo mockup */}
       {mood === "happy" ? (
-        <g stroke="#141418" strokeWidth="2.6" strokeLinecap="round">
-          <path d="M22.5 34.5C23.8 31.8 26.7 31.8 28 34.5" />
-          <path d="M36 34.5C37.3 31.8 40.2 31.8 41.5 34.5" />
-          <path d="M28.5 41.5C30.4 43.4 33.6 43.4 35.5 41.5" strokeWidth="2.2" />
+        <g>
+          <path
+            d="M27.5 40.5 C29.2 36.8, 33.3 36.8, 35 40.5"
+            stroke="#16161d"
+            strokeWidth="3.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M45 40.5 C46.7 36.8, 50.8 36.8, 52.5 40.5"
+            stroke="#16161d"
+            strokeWidth="3.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M35.5 46.5 Q40 53.5 44.5 46.5 Z"
+            fill="#16161d"
+          />
+          <path
+            d="M37.5 49.6 Q40 51.4 42.5 49.6"
+            stroke="#ff8fab"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
         </g>
       ) : mood === "afk" ? (
-        <g stroke="#141418" strokeWidth="2.3" strokeLinecap="round">
-          <path d="M22.5 34C24 35.8 26.5 35.8 28 34" />
-          <path d="M36 34C37.5 35.8 40 35.8 41.5 34" />
+        <g stroke="#16161d" strokeWidth="2.6" strokeLinecap="round">
+          <path d="M28 40 C30 42.5, 33.5 42.5, 35.5 40" />
+          <path d="M44.5 40 C46.5 42.5, 50 42.5, 52 40" />
+          <circle cx="40" cy="48" r="2.2" fill="#16161d" stroke="none" opacity="0.65" />
         </g>
       ) : mood === "meh" ? (
-        <g stroke="#141418" strokeWidth="2.4" strokeLinecap="round">
-          <line x1="22.5" y1="33.5" x2="28" y2="34.5" />
-          <line x1="41.5" y1="33.5" x2="36" y2="34.5" />
-          <line x1="29" y1="42" x2="35" y2="42" strokeWidth="2" />
+        <g stroke="#16161d" strokeWidth="2.8" strokeLinecap="round">
+          <line x1="28" y1="39.5" x2="35" y2="41" />
+          <line x1="52" y1="39.5" x2="45" y2="41" />
+          <line x1="36" y1="49" x2="44" y2="49" strokeWidth="2.4" />
         </g>
       ) : (
         <g className="ghost__eyes">
-          <circle cx="25.5" cy="34" r="3.1" fill="#141418" />
-          <circle cx="38.5" cy="34" r="3.1" fill="#141418" />
-          <circle cx="26.5" cy="32.9" r="1.1" fill="#ffffff" />
-          <circle cx="39.5" cy="32.9" r="1.1" fill="#ffffff" />
+          <ellipse cx="31.5" cy="39.5" rx="3.9" ry="4.5" fill="#16161d" />
+          <ellipse cx="48.5" cy="39.5" rx="3.9" ry="4.5" fill="#16161d" />
+          {/* Brilho duplo nos olhos */}
+          <circle cx="30.2" cy="37.8" r="1.5" fill="#ffffff" />
+          <circle cx="32.7" cy="41.2" r="0.8" fill="#ffffff" opacity="0.8" />
+          <circle cx="47.2" cy="37.8" r="1.5" fill="#ffffff" />
+          <circle cx="49.7" cy="41.2" r="0.8" fill="#ffffff" opacity="0.8" />
+          {/* Sorrisinho discreto */}
+          <path
+            d="M36.8 46.8 Q40 49.8 43.2 46.8"
+            stroke="#16161d"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          />
         </g>
       )}
     </svg>
@@ -210,7 +307,13 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
       >
         {bubble && <div className="ghost__bubble">{bubble}</div>}
         <div className={`ghost__body${activeDance ? ` ${danceClass}` : " dance-idle"}`}>
-          <GhostSvg color={color} mood={mood} isDj={isDj} isCheer={isCheer} />
+          <GhostSvg
+            idKey={user.id.replace(/[^a-zA-Z0-9]/g, "")}
+            color={color}
+            mood={mood}
+            isDj={isDj}
+            isCheer={isCheer}
+          />
         </div>
         <span className="ghost__shadow" />
         <span className="ghost__name">

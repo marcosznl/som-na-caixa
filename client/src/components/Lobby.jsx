@@ -1,5 +1,4 @@
 import { useState } from "react";
-import ThemeToggle from "./ThemeToggle";
 
 // Página inicial: escolhe o nome e, na mesma tela, cria uma sala nova ou
 // entra numa que já existe. As salas vivem só em memória no servidor e somem
@@ -40,7 +39,6 @@ export default function Lobby({
 
   return (
     <div className="join-screen">
-      <ThemeToggle />
       <div className="join-screen__card lobby">
         <h1>Som na Caixa</h1>
         <p>Escolha um nome, crie uma sala ou entre em uma que já está aberta.</p>
