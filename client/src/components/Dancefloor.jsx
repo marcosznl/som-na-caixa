@@ -49,9 +49,21 @@ function GhostSvg({ color, mood, isDj, isCheer }) {
         fill={color}
       />
 
+      {/* Corpo com sombreamento 3D suave estilo vinyl/glass */}
+      <defs>
+        <radialGradient id={`ghost-grad-${color.replace(/[^a-zA-Z0-9]/g, "")}`} cx="38%" cy="24%" r="72%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+          <stop offset="48%" stopColor={color} stopOpacity="0" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+        </radialGradient>
+      </defs>
       <path
         d="M14 34C14 20.5 22 12 32 12C42 12 50 20.5 50 34V57.5C50 59.5 47.7 60.6 46.1 59.3L43 56.8C41.8 55.8 40.1 55.8 38.9 56.8L35.2 59.8C33.4 61.2 30.6 61.2 28.8 59.8L25.1 56.8C23.9 55.8 22.2 55.8 21 56.8L17.9 59.3C16.3 60.6 14 59.5 14 57.5V34Z"
         fill={color}
+      />
+      <path
+        d="M14 34C14 20.5 22 12 32 12C42 12 50 20.5 50 34V57.5C50 59.5 47.7 60.6 46.1 59.3L43 56.8C41.8 55.8 40.1 55.8 38.9 56.8L35.2 59.8C33.4 61.2 30.6 61.2 28.8 59.8L25.1 56.8C23.9 55.8 22.2 55.8 21 56.8L17.9 59.3C16.3 60.6 14 59.5 14 57.5V34Z"
+        fill={`url(#ghost-grad-${color.replace(/[^a-zA-Z0-9]/g, "")})`}
       />
 
       <ellipse cx="26" cy="23" rx="6" ry="3.5" transform="rotate(-24 26 23)" fill="rgba(255,255,255,0.28)" />
@@ -218,13 +230,22 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
           <div className="dancefloor__booth-empty">Cabine livre</div>
         )}
         <div className="dancefloor__deck" aria-hidden="true">
-          <span className="dancefloor__deck-wheel" />
-          <span className="dancefloor__deck-bars">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="dancefloor__deck-wheel" />
+          <div className="dancefloor__deck-top">
+            <span className="dancefloor__deck-platter" />
+            <span className="dancefloor__deck-mixer">
+              <span className="dancefloor__deck-bars">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </span>
+            <span className="dancefloor__deck-platter" />
+          </div>
+          <div className="dancefloor__deck-front">
+            <span className="dancefloor__deck-led" />
+          </div>
         </div>
       </div>
 

@@ -126,8 +126,20 @@ export default function Room({ roomState, myId, onLeave }) {
         >
           <div className="club-stage__arena">
             <div className="club-stage__backdrop" aria-hidden="true">
+              <div className="club-stage__truss">
+                <span className="club-stage__lamp club-stage__lamp--cyan" />
+                <span className="club-stage__lamp club-stage__lamp--violet" />
+                <span className="club-stage__lamp club-stage__lamp--violet" />
+                <span className="club-stage__lamp club-stage__lamp--cyan" />
+              </div>
               <div className="club-stage__beam club-stage__beam--left" />
               <div className="club-stage__beam club-stage__beam--right" />
+              <div className="club-stage__speaker club-stage__speaker--left" />
+              <div className="club-stage__speaker club-stage__speaker--right" />
+              <div className="club-stage__sub club-stage__sub--left" />
+              <div className="club-stage__sub club-stage__sub--right" />
+              <div className="club-stage__riser" />
+              <div className="club-stage__riser club-stage__riser--lower" />
               <div className="dancefloor__spotlight" />
               <div className="dancefloor__grid" />
             </div>
