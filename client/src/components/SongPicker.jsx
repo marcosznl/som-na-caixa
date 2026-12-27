@@ -8,13 +8,21 @@ export default function SongPicker() {
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [addedIds, setAddedIds] = useState(() => new Set());
 
   function submitTrack(payload, videoId) {
     setError("");
+    setInfo("");
     socket.emit("queue:add", payload, (response) => {
       if (response?.error) {
         setError(response.error);
+      } else if (response?.addedCount) {
+        setInfo(
+          `${response.addedCount} ${
+            response.addedCount === 1 ? "música importada" : "músicas importadas"
+          } da playlist!`
+        );
       } else if (videoId) {
         setAddedIds((prev) => new Set(prev).add(videoId));
       }
@@ -26,7 +34,7 @@ export default function SongPicker() {
     const trimmed = query.trim();
     if (!trimmed) return;
 
-    // Se parece um link, manda direto pro servidor em vez de buscar.
+    // Se parece um link (vídeo ou playlist), manda direto pro servidor.
     if (URL_RE.test(trimmed)) {
       submitTrack({ url: trimmed });
       setQuery("");
@@ -35,6 +43,7 @@ export default function SongPicker() {
 
     setLoading(true);
     setError("");
+    setInfo("");
     setResults([]);
     try {
       const res = await fetch(`${SERVER_URL}/api/search?q=${encodeURIComponent(trimmed)}`);
@@ -56,7 +65,7 @@ export default function SongPicker() {
     <div className="song-picker">
       <form className="song-picker__form" onSubmit={handleSearch}>
         <input
-          placeholder="Buscar música no YouTube ou colar um link…"
+          placeholder="Buscar no YouTube ou colar link de vídeo/playlist…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -66,6 +75,7 @@ export default function SongPicker() {
       </form>
 
       {error && <p className="song-picker__error">{error}</p>}
+      {info && <p className="song-picker__info">{info}</p>}
 
       {results.length > 0 && (
         <ul className="song-picker__results">

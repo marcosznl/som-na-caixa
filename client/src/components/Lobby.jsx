@@ -10,16 +10,18 @@ export default function Lobby({
   rooms,
   roomsLoaded,
   inviteRoomId,
+  invitedRoom,
+  inviteChecked,
   onDismissInvite,
   notice,
   onCreate,
   onJoin,
 }) {
   const [newRoomName, setNewRoomName] = useState("");
+  const [isPrivate, setIsPrivate] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const hasName = Boolean(name.trim());
-  const invitedRoom = inviteRoomId ? rooms.find((room) => room.id === inviteRoomId) : null;
 
   async function run(action) {
     setBusy(true);
@@ -33,7 +35,7 @@ export default function Lobby({
     event.preventDefault();
     const trimmed = newRoomName.trim();
     if (!trimmed || !hasName) return;
-    run(() => onCreate(trimmed));
+    run(() => onCreate(trimmed, isPrivate));
   }
 
   return (
@@ -51,12 +53,13 @@ export default function Lobby({
           onChange={(event) => onNameChange(event.target.value)}
         />
 
-        {inviteRoomId && roomsLoaded && (
+        {inviteRoomId && roomsLoaded && inviteChecked && (
           <div className="lobby__invite">
             {invitedRoom ? (
               <>
                 <p>
-                  Você foi convidado pra sala <strong>{invitedRoom.name}</strong>.
+                  Você foi convidado pra sala {invitedRoom.isPrivate ? "privada " : ""}
+                  <strong>{invitedRoom.name}</strong>.
                 </p>
                 <button
                   className="btn btn--primary"
@@ -77,20 +80,30 @@ export default function Lobby({
           </div>
         )}
 
-        <form className="lobby__create" onSubmit={handleCreate}>
-          <input
-            maxLength={40}
-            placeholder="Nome da nova sala"
-            value={newRoomName}
-            onChange={(event) => setNewRoomName(event.target.value)}
-          />
-          <button
-            type="submit"
-            className="btn btn--primary"
-            disabled={busy || !hasName || !newRoomName.trim()}
-          >
-            Criar sala
-          </button>
+        <form className="lobby__create-wrap" onSubmit={handleCreate}>
+          <div className="lobby__create">
+            <input
+              maxLength={40}
+              placeholder="Nome da nova sala"
+              value={newRoomName}
+              onChange={(event) => setNewRoomName(event.target.value)}
+            />
+            <button
+              type="submit"
+              className="btn btn--primary"
+              disabled={busy || !hasName || !newRoomName.trim()}
+            >
+              Criar sala
+            </button>
+          </div>
+          <label className="lobby__private-toggle">
+            <input
+              type="checkbox"
+              checked={isPrivate}
+              onChange={(event) => setIsPrivate(event.target.checked)}
+            />
+            <span>Sala privada (só entra por link de convite)</span>
+          </label>
         </form>
         {(error || notice) && <p className="join-screen__error">{error || notice}</p>}
 
@@ -120,8 +133,9 @@ export default function Lobby({
             </li>
           ))}
         </ul>
+
         {!hasName && rooms.length > 0 && (
-          <p className="lobby__hint">Escolha um nome para entrar numa sala.</p>
+          <p className="lobby__hint">Digite o seu nome acima pra entrar em uma sala.</p>
         )}
       </div>
     </div>

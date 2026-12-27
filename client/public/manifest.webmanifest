@@ -1,0 +1,18 @@
+{
+  "name": "Som na Caixa",
+  "short_name": "Som na Caixa",
+  "description": "Salas de música para ouvir junto com os amigos, com fila de DJs, YouTube sincronizado e chat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#af52de",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

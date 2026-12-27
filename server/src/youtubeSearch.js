@@ -1,5 +1,6 @@
 const SEARCH_ENDPOINT = "https://www.googleapis.com/youtube/v3/search";
 const VIDEOS_ENDPOINT = "https://www.googleapis.com/youtube/v3/videos";
+const PLAYLIST_ITEMS_ENDPOINT = "https://www.googleapis.com/youtube/v3/playlistItems";
 const MAX_RESULTS = 8;
 
 // A cota gratuita do YouTube é de ~100 buscas por dia pro site inteiro, então
@@ -103,4 +104,36 @@ export async function fetchVideoDuration(videoId, apiKey) {
   } catch {
     return null;
   }
+}
+
+// Importa até maxItems vídeos de uma playlist pública do YouTube (custa só
+// 1 unidade de cota na YouTube Data API v3).
+export async function fetchPlaylistItems(playlistId, apiKey, maxItems = 20) {
+  if (!apiKey) {
+    throw new Error(
+      "Importar playlists precisa da YOUTUBE_API_KEY configurada no servidor. Cole links individuais de vídeos."
+    );
+  }
+  const params = new URLSearchParams({
+    part: "snippet",
+    playlistId,
+    maxResults: String(Math.min(50, Math.max(1, maxItems))),
+    key: apiKey,
+  });
+  const res = await fetch(`${PLAYLIST_ITEMS_ENDPOINT}?${params.toString()}`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const reason = body?.error?.message || body?.error?.errors?.[0]?.reason;
+    if (res.status === 404) {
+      throw new Error("Playlist não encontrada ou privada no YouTube.");
+    }
+    throw new Error(`Não foi possível importar a playlist (status ${res.status}). ${reason || ""}`.trim());
+  }
+  const data = await res.json();
+  return (data.items || [])
+    .map((item) => ({
+      videoId: item.snippet?.resourceId?.videoId,
+      title: item.snippet?.title,
+    }))
+    .filter((item) => item.videoId && item.title && item.title !== "Private video" && item.title !== "Deleted video");
 }
