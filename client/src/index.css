@@ -1,91 +1,5 @@
 :root {
-  /* Apple macOS / iOS Light Mode */
-  --bg: #f5f5f7;
-  --bg-mesh: radial-gradient(900px 520px at 50% -140px, rgba(175, 82, 222, 0.12), transparent 65%);
-  --surface: rgba(255, 255, 255, 0.82);
-  --surface-solid: #ffffff;
-  --surface-secondary: rgba(118, 118, 128, 0.09);
-  --surface-hover: rgba(118, 118, 128, 0.14);
-  --header-bg: rgba(245, 245, 247, 0.78);
-
-  --text: #6e6e73;
-  --text-h: #1d1d1f;
-  --border: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.14);
-  --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-
-  --code-bg: rgba(118, 118, 128, 0.09);
-  --accent: #af52de;
-  --accent-hover: #9f3fd0;
-  --accent-bg: rgba(175, 82, 222, 0.11);
-  --accent-border: rgba(175, 82, 222, 0.36);
-  --accent-ring: rgba(175, 82, 222, 0.28);
-  --danger: #ff3b30;
-  --danger-bg: rgba(255, 59, 48, 0.1);
-  --social-bg: rgba(118, 118, 128, 0.08);
-
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
-  --shadow-player: 0 18px 44px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
-
-  --radius-xl: 22px;
-  --radius-lg: 18px;
-  --radius-md: 12px;
-  --radius-sm: 10px;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
-  --heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
-  font: 15px/1.5 var(--sans);
-  letter-spacing: -0.008em;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Segue o tema do sistema por padrão. O botão de tema (ThemeToggle) marca
-   data-theme="dark"/"light" na raiz pra sobrepor essa preferência quando a
-   pessoa escolhe manualmente. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --bg-mesh: radial-gradient(960px 540px at 50% -140px, rgba(191, 90, 242, 0.18), transparent 65%);
-    --surface: rgba(28, 28, 30, 0.78);
-    --surface-solid: #1c1c1e;
-    --surface-secondary: rgba(118, 118, 128, 0.22);
-    --surface-hover: rgba(118, 118, 128, 0.32);
-    --header-bg: rgba(18, 18, 20, 0.74);
-
-    --text: #98989d;
-    --text-h: #f5f5f7;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-
-    --code-bg: rgba(118, 118, 128, 0.2);
-    --accent: #bf5af2;
-    --accent-hover: #cf76ff;
-    --accent-bg: rgba(191, 90, 242, 0.16);
-    --accent-border: rgba(191, 90, 242, 0.44);
-    --accent-ring: rgba(191, 90, 242, 0.35);
-    --danger: #ff453a;
-    --danger-bg: rgba(255, 69, 58, 0.14);
-    --social-bg: rgba(118, 118, 128, 0.22);
-
-    --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
-    --shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.35);
-    --shadow-player: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  }
-}
-
-/* Escolha manual (via ThemeToggle) sempre vence a preferência do sistema. */
-:root[data-theme="dark"] {
+  /* Som na Caixa — Modo Escuro Exclusivo (Apple macOS Dark Mode) */
   --bg: #000000;
   --bg-mesh: radial-gradient(960px 540px at 50% -140px, rgba(191, 90, 242, 0.18), transparent 65%);
   --surface: rgba(28, 28, 30, 0.78);
@@ -113,6 +27,26 @@
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.32);
   --shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-player: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 10px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+  --heading: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  font: 15px/1.5 var(--sans);
+  letter-spacing: -0.008em;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -173,7 +107,6 @@ code {
   background: var(--code-bg);
 }
 
-/* Scrollbars discretas estilo macOS */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
