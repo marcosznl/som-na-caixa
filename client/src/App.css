@@ -2627,3 +2627,341 @@
     height: 460px;
   }
 }
+
+/* Refinamento visual do palco plug.dj: fantasmas maiores, cabine encorpada e caixas laterais */
+.club-stage__arena {
+  padding: 16px 28px 14px;
+  gap: 6px;
+}
+
+.club-stage__screen {
+  width: min(58%, 610px);
+  max-height: 44%;
+}
+
+/* Caixas de som laterais sutis (silhuetas minimalistas do clube) */
+.club-stage__speaker {
+  position: absolute;
+  top: 22%;
+  width: 66px;
+  height: 150px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(32, 34, 46, 0.85), rgba(16, 17, 24, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+  opacity: 0.78;
+}
+.club-stage__speaker::before,
+.club-stage__speaker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(65, 68, 92, 0.7), rgba(10, 10, 16, 0.95) 70%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.club-stage__speaker::before {
+  top: 20px;
+  width: 30px;
+  height: 30px;
+}
+.club-stage__speaker::after {
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+}
+.club-stage__speaker--left {
+  left: 6%;
+}
+.club-stage__speaker--right {
+  right: 6%;
+}
+
+/* Degrau/palco elevado entre a cabine e a pista */
+.club-stage__riser {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.1) 20%,
+    color-mix(in srgb, var(--stage-accent) 45%, rgba(255, 255, 255, 0.16)) 50%,
+    rgba(255, 255, 255, 0.1) 80%,
+    transparent 100%
+  );
+}
+
+/* Cabine do DJ mais encorpada e iluminada */
+.dancefloor__booth {
+  margin-top: -4px;
+  margin-bottom: 4px;
+}
+.dancefloor__deck {
+  width: 210px;
+  height: auto;
+  margin-top: -16px;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(46, 48, 66, 0.96), rgba(22, 23, 34, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.65),
+    0 0 26px color-mix(in srgb, var(--stage-accent) 38%, transparent);
+}
+.dancefloor__deck-top {
+  height: 16px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid color-mix(in srgb, var(--stage-accent) 45%, rgba(255, 255, 255, 0.1));
+}
+.dancefloor__deck-wheel {
+  width: 34px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.dancefloor__deck-front {
+  height: 20px;
+  background:
+    radial-gradient(120px 24px at 50% 0%, color-mix(in srgb, var(--stage-accent) 34%, transparent), transparent 75%),
+    linear-gradient(180deg, rgba(28, 30, 44, 0.96), rgba(16, 17, 26, 0.98));
+}
+
+/* Fantasminhas bem maiores, mais fofos e bem distribuídos na pista */
+.stage-floor {
+  justify-content: space-between;
+  padding-top: 4px;
+  padding-bottom: 8px;
+  gap: 8px;
+}
+
+.dancefloor__crowd {
+  gap: 6px;
+  padding: 0 12px;
+}
+.dancefloor__row {
+  gap: 24px;
+}
+.dancefloor__row--depth-2 {
+  transform: scale(0.82);
+  margin-bottom: -14px;
+}
+.dancefloor__row--depth-1 {
+  transform: scale(0.91);
+  margin-bottom: -10px;
+}
+.dancefloor__crowd--rows-3 .dancefloor__row {
+  gap: 16px;
+}
+
+.ghost {
+  width: 78px;
+}
+.ghost--dj {
+  width: 84px;
+}
+.ghost__body {
+  width: 68px;
+  height: 74px;
+}
+.ghost--dj .ghost__body {
+  width: 76px;
+  height: 82px;
+}
+.ghost__shadow {
+  width: 48px;
+  height: 10px;
+  margin-top: -5px;
+}
+.ghost__name {
+  margin-top: 4px;
+  font-size: 12px;
+  max-width: 82px;
+}
+.ghost__bubble {
+  font-size: 12px;
+  padding: 5px 11px;
+  max-width: 170px;
+}
+
+@media (max-width: 1120px) {
+  .club-stage__speaker {
+    display: none;
+  }
+  .ghost {
+    width: 66px;
+  }
+  .ghost__body {
+    width: 56px;
+    height: 62px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dancefloor__deck {
+    width: 160px;
+  }
+  .ghost {
+    width: 56px;
+  }
+  .ghost__body {
+    width: 46px;
+    height: 50px;
+  }
+  .dancefloor__row {
+    gap: 12px;
+  }
+}
+
+/* Estrutura superior (truss + holofotes), subwoofers e mesa de DJ robusta */
+.club-stage__truss {
+  position: absolute;
+  top: 0;
+  left: 6%;
+  right: 6%;
+  height: 18px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 10%;
+}
+.club-stage__lamp {
+  width: 18px;
+  height: 10px;
+  border-radius: 3px 3px 8px 8px;
+  background: #2c2e3e;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.club-stage__lamp--cyan {
+  box-shadow: 0 6px 22px 4px rgba(56, 189, 248, 0.55);
+}
+.club-stage__lamp--violet {
+  box-shadow: 0 6px 24px 5px color-mix(in srgb, var(--stage-accent) 70%, transparent);
+}
+
+/* Subwoofers na base do palco */
+.club-stage__sub {
+  position: absolute;
+  top: 47%;
+  width: 58px;
+  height: 62px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(30, 32, 44, 0.9), rgba(14, 15, 22, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+}
+.club-stage__sub::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, rgba(70, 72, 98, 0.7), rgba(10, 10, 16, 0.96) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.club-stage__sub--left {
+  left: 14%;
+}
+.club-stage__sub--right {
+  right: 14%;
+}
+
+.club-stage__riser--lower {
+  top: 64%;
+  opacity: 0.65;
+}
+
+/* Mesa de DJ robusta (2 camadas + pratos + LED frontal neon) */
+.dancefloor__booth .ghost--dj {
+  z-index: 1;
+}
+.dancefloor__deck {
+  position: relative;
+  z-index: 2;
+  width: 268px;
+  margin-top: -22px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #33364a 0%, #1d1f2e 42%, #131420 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.78),
+    0 0 32px color-mix(in srgb, var(--stage-accent) 44%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.dancefloor__deck-top {
+  height: 22px;
+  padding: 0 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.16));
+  border-bottom: 2px solid color-mix(in srgb, var(--stage-accent) 68%, rgba(255, 255, 255, 0.2));
+}
+.dancefloor__deck-platter {
+  width: 48px;
+  height: 11px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, #525673 0%, #232536 68%, #12131d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--stage-accent) 40%, transparent);
+}
+.dancefloor__deck-mixer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(10, 11, 18, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dancefloor__deck-front {
+  position: relative;
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  background:
+    radial-gradient(160px 30px at 50% 0%, color-mix(in srgb, var(--stage-accent) 42%, transparent), transparent 76%),
+    linear-gradient(180deg, rgba(32, 35, 52, 0.96), rgba(15, 16, 26, 0.99));
+}
+.dancefloor__deck-led {
+  width: 72%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--stage-accent),
+    #38bdf8,
+    var(--stage-accent),
+    transparent
+  );
+  box-shadow: 0 0 14px var(--stage-accent);
+  opacity: 0.9;
+}
+
+@media (max-width: 1120px) {
+  .club-stage__sub {
+    display: none;
+  }
+  .dancefloor__deck {
+    width: 220px;
+  }
+}
+
+@media (max-width: 720px) {
+  .club-stage__truss {
+    display: none;
+  }
+  .dancefloor__deck {
+    width: 184px;
+  }
+}
