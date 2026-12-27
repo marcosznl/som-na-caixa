@@ -12,10 +12,70 @@ import {
   deleteNamedPlaylist,
 } from "../storedQueue";
 
-export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId, myQueue }) {
+// Lista da fila de DJs para a aba "Fila" na barra lateral direita.
+export function BoothSidebar({ booth, currentDjId, currentTrack, hostId, myId, onOpenDrawer }) {
+  const isInBooth = booth.some((user) => user.id === myId);
+  const isHost = hostId === myId;
+  const canSkipCurrent = currentTrack && (currentTrack.djId === myId || isHost);
+
+  return (
+    <div className="sidebar-panel booth-sidebar">
+      <div className="booth-sidebar__actions">
+        <button
+          className={isInBooth ? "btn btn--danger btn--small" : "btn btn--primary btn--small"}
+          onClick={() => socket.emit(isInBooth ? "booth:leave" : "booth:join")}
+        >
+          {isInBooth ? "Sair da fila" : "Entrar na fila"}
+        </button>
+        {isInBooth && (
+          <button type="button" className="btn btn--small" onClick={onOpenDrawer}>
+            Gerenciar músicas
+          </button>
+        )}
+        {canSkipCurrent && (
+          <button
+            type="button"
+            className="btn btn--small"
+            onClick={() => socket.emit("track:skip")}
+          >
+            {currentTrack.djId === myId ? "Pular minha" : "Pular"}
+          </button>
+        )}
+      </div>
+
+      <ol className="dj-booth__list">
+        {booth.length === 0 && <li className="dj-booth__empty">Ninguém na fila ainda.</li>}
+        {booth.map((user, index) => (
+          <li key={user.id} className={user.id === currentDjId ? "is-playing" : ""}>
+            <span className="dj-booth__list-info">
+              {user.id === currentDjId ? <Equalizer /> : `${index + 1}. `}
+              <span style={{ color: nameToColor(user.name) }}>{user.name}</span>
+              {user.id === hostId ? " · Anfitrião" : ""}
+              {user.id === myId ? " (você)" : ""}
+              {user.queueLength > 0 ? ` — ${user.queueLength} na fila` : ""}
+            </span>
+            {isHost && user.id !== myId && (
+              <button
+                type="button"
+                className="btn btn--small btn--danger dj-booth__kick-btn"
+                onClick={() => socket.emit("booth:kick", user.id)}
+                title="Remover da fila de DJs"
+              >
+                Tirar
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+// Gaveta deslizante na base do palco para buscar músicas, gerenciar a própria
+// fila e carregar/salvar playlists locais (estilo plug.dj).
+export default function DjBooth({ booth, currentDjId, currentTrack, myId, myQueue, onClose }) {
   const isInBooth = booth.some((user) => user.id === myId);
   const isCurrentDj = currentDjId === myId;
-  const isHost = hostId === myId;
   const needsFirstSong = isCurrentDj && !currentTrack && myQueue.length === 0;
   const [savedQueue, setSavedQueue] = useState(getStoredQueue);
   const [playlists, setPlaylists] = useState(getSavedPlaylists);
@@ -23,15 +83,6 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
   const [showPlaylists, setShowPlaylists] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState("");
   const [restoring, setRestoring] = useState(false);
-
-  function toggleBooth() {
-    if (!isInBooth) {
-      setSavedQueue(getStoredQueue());
-      setPlaylists(getSavedPlaylists());
-      setRestoreMsg("");
-    }
-    socket.emit(isInBooth ? "booth:leave" : "booth:join");
-  }
 
   function loadTracksBatch(tracks) {
     if (!tracks || tracks.length === 0) return;
@@ -64,24 +115,33 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
     setPlaylists(deleteNamedPlaylist(id));
   }
 
-  const canSkipCurrent = currentTrack && (currentTrack.djId === myId || isHost);
-
   return (
-    <div className="dj-booth">
-      <div className="dj-booth__header">
-        <h2>Fila de DJs</h2>
-        <button className={isInBooth ? "btn btn--danger" : "btn btn--primary"} onClick={toggleBooth}>
-          {isInBooth ? "Sair da fila" : "Entrar na fila"}
+    <div className={`stage-drawer${needsFirstSong ? " stage-drawer--alert" : ""}`}>
+      <div className="stage-drawer__header">
+        <div>
+          <strong>Minha fila e playlists</strong>
+          {needsFirstSong && (
+            <span className="stage-drawer__urgent"> · É a sua vez! Escolha uma música</span>
+          )}
+        </div>
+        <button type="button" className="btn btn--small" onClick={onClose}>
+          Fechar
         </button>
       </div>
 
-      {isInBooth && (
-        <div className={`dj-booth__submit${needsFirstSong ? " dj-booth__submit--alert" : ""}`}>
-          <p>
-            {needsFirstSong
-              ? "É a sua vez! Adicione uma música pra começar a tocar:"
-              : "Adicione quantas músicas quiser à sua fila (ou cole uma playlist do YouTube):"}
-          </p>
+      {!isInBooth ? (
+        <div className="stage-drawer__join-prompt">
+          <p>Entre na fila de DJs para adicionar músicas ou carregar uma playlist.</p>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => socket.emit("booth:join")}
+          >
+            Entrar na fila de DJs
+          </button>
+        </div>
+      ) : (
+        <div className="stage-drawer__body">
           <SongPicker />
 
           {myQueue.length === 0 && savedQueue.length > 0 && (
@@ -182,47 +242,6 @@ export default function DjBooth({ booth, currentDjId, currentTrack, hostId, myId
           {myQueue.length > 0 && <MyQueueList queue={myQueue} />}
         </div>
       )}
-
-      {currentTrack && (
-        <div className="dj-booth__now-playing">
-          <Equalizer />
-          <span>Tocando agora:</span> <strong>{currentTrack.title}</strong>
-          <span className="dj-booth__now-playing-dj">
-            {" "}
-            — DJ <span style={{ color: nameToColor(currentTrack.djName) }}>{currentTrack.djName}</span>
-          </span>
-          {canSkipCurrent && (
-            <button className="btn btn--ghost btn--small" onClick={() => socket.emit("track:skip")}>
-              {currentTrack.djId === myId ? "Pular minha música" : "Pular música"}
-            </button>
-          )}
-        </div>
-      )}
-
-      <ol className="dj-booth__list">
-        {booth.length === 0 && <li className="dj-booth__empty">Ninguém na fila ainda.</li>}
-        {booth.map((user, index) => (
-          <li key={user.id} className={user.id === currentDjId ? "is-playing" : ""}>
-            <span className="dj-booth__list-info">
-              {user.id === currentDjId ? <Equalizer /> : `${index + 1}. `}
-              <span style={{ color: nameToColor(user.name) }}>{user.name}</span>
-              {user.id === hostId ? " · Anfitrião" : ""}
-              {user.id === myId ? " (você)" : ""}
-              {user.queueLength > 0 ? ` — ${user.queueLength} na fila` : ""}
-            </span>
-            {isHost && user.id !== myId && (
-              <button
-                type="button"
-                className="btn btn--small btn--danger dj-booth__kick-btn"
-                onClick={() => socket.emit("booth:kick", user.id)}
-                title="Remover da fila de DJs"
-              >
-                Tirar
-              </button>
-            )}
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

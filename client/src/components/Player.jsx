@@ -3,23 +3,17 @@ import { useYoutubeApi } from "../useYoutubeApi";
 import { socket } from "../socket";
 import { serverNow } from "../clock";
 
-// Reconcilia o tempo do player com o horário em que a faixa começou no
-// servidor. Só chamamos seekTo se o desvio for perceptível, pra não ficar
-// dando pulinhos no vídeo por causa de pequenas variações de rede.
 const DRIFT_TOLERANCE_SECONDS = 1.5;
-const VOLUME_STORAGE_KEY = "som-na-caixa:volume";
 
-function readStoredVolume() {
-  try {
-    const val = Number(window.localStorage.getItem(VOLUME_STORAGE_KEY));
-    if (Number.isFinite(val) && val >= 0 && val <= 100) return val;
-  } catch {
-    // ignora
-  }
-  return 80;
-}
-
-export default function Player({ currentTrack, isCurrentDj }) {
+export default function Player({
+  currentTrack,
+  isCurrentDj,
+  volume,
+  muted,
+  compactMode,
+  resyncToken,
+  onUnmute,
+}) {
   const YT = useYoutubeApi();
   const containerRef = useRef(null);
   const playerRef = useRef(null);
@@ -27,9 +21,6 @@ export default function Player({ currentTrack, isCurrentDj }) {
   const [isReady, setIsReady] = useState(false);
   const [justChanged, setJustChanged] = useState(false);
   const [unmuteTrackId, setUnmuteTrackId] = useState(null);
-  const [volume, setVolume] = useState(readStoredVolume);
-  const [muted, setMuted] = useState(false);
-  const [compactMode, setCompactMode] = useState(false);
   const needsUnmute = Boolean(currentTrack && unmuteTrackId === currentTrack.videoId);
 
   const volumeRef = useRef(volume);
@@ -44,7 +35,6 @@ export default function Player({ currentTrack, isCurrentDj }) {
     isCurrentDjRef.current = isCurrentDj;
   }, [isCurrentDj]);
 
-  // Cria o player uma vez que a API estiver disponível.
   useEffect(() => {
     if (!YT || playerRef.current) return;
     playerRef.current = new YT.Player(containerRef.current, {
@@ -70,13 +60,7 @@ export default function Player({ currentTrack, isCurrentDj }) {
     });
   }, [YT]);
 
-  // Aplica volume e mudo sempre que o usuário altera o controle próprio.
   useEffect(() => {
-    try {
-      window.localStorage.setItem(VOLUME_STORAGE_KEY, String(volume));
-    } catch {
-      // ignora
-    }
     const player = playerRef.current;
     if (!player || !isReady) return;
     player.setVolume(volume);
@@ -87,8 +71,16 @@ export default function Player({ currentTrack, isCurrentDj }) {
     }
   }, [volume, muted, isReady]);
 
-  // Sincroniza o vídeo/posição sempre que a faixa atual muda (ou assim que o
-  // player fica pronto, caso a faixa já estivesse tocando quando entramos).
+  // Ressincronização manual acionada pelo botão Sincronizar na barra inferior.
+  useEffect(() => {
+    if (!resyncToken || !isReady || !currentTrack) return;
+    const player = playerRef.current;
+    if (!player) return;
+    const elapsed = Math.max(0, (serverNow() - currentTrack.startedAt) / 1000);
+    player.seekTo(elapsed, true);
+    player.playVideo();
+  }, [resyncToken, isReady, currentTrack]);
+
   useEffect(() => {
     const player = playerRef.current;
     if (!player || !isReady) return;
@@ -106,7 +98,6 @@ export default function Player({ currentTrack, isCurrentDj }) {
       player.loadVideoById({ videoId: currentTrack.videoId, startSeconds: elapsed });
       setJustChanged(true);
       const flashTimer = setTimeout(() => setJustChanged(false), 900);
-      // Se o navegador bloqueou autoplay com som, mostra o botão pra destravar.
       const autoplayCheck = setTimeout(() => {
         const p = playerRef.current;
         if (!p || !YT || loadedVideoIdRef.current !== currentTrack.videoId) return;
@@ -130,7 +121,6 @@ export default function Player({ currentTrack, isCurrentDj }) {
     }
   }, [currentTrack, isReady, YT]);
 
-  // Corrige o "relógio" periodicamente (proteção contra desvio ao longo do tempo).
   useEffect(() => {
     if (!isReady || !currentTrack) return;
     const interval = setInterval(() => {
@@ -149,7 +139,7 @@ export default function Player({ currentTrack, isCurrentDj }) {
     const player = playerRef.current;
     if (!player || !currentTrack) return;
     const elapsed = Math.max(0, (serverNow() - currentTrack.startedAt) / 1000);
-    setMuted(false);
+    onUnmute?.();
     player.unMute();
     player.setVolume(volume || 80);
     player.seekTo(elapsed, true);
@@ -157,81 +147,24 @@ export default function Player({ currentTrack, isCurrentDj }) {
     setUnmuteTrackId(null);
   }
 
-  function handleResync() {
-    const player = playerRef.current;
-    if (!player || !currentTrack) return;
-    const elapsed = Math.max(0, (serverNow() - currentTrack.startedAt) / 1000);
-    player.seekTo(elapsed, true);
-    player.playVideo();
-    setUnmuteTrackId(null);
-  }
-
   return (
-    <div className="player-shell">
-      <div
-        className={`player${justChanged ? " player--flash" : ""}${
-          compactMode && currentTrack ? " player--compact" : ""
-        }`}
-      >
-        <div className="player__frame" ref={containerRef} />
-        {!currentTrack && (
-          <div className="player__placeholder">Aguardando o DJ escolher uma música…</div>
-        )}
-        {currentTrack && needsUnmute && (
-          <button
-            type="button"
-            className="player__unmute-overlay"
-            onClick={handleActivateSound}
-          >
-            🔊 Clique para ativar o som
-          </button>
-        )}
-      </div>
-
-      {currentTrack && (
-        <div className="player-controls">
-          <div className="player-controls__volume">
-            <button
-              type="button"
-              className="player-controls__mute"
-              onClick={() => setMuted((prev) => !prev)}
-              aria-label={muted || volume === 0 ? "Ativar som" : "Silenciar"}
-              title={muted || volume === 0 ? "Ativar som" : "Silenciar"}
-            >
-              {muted || volume === 0 ? "🔇" : volume < 45 ? "🔉" : "🔊"}
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={muted ? 0 : volume}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                setVolume(next);
-                if (next > 0 && muted) setMuted(false);
-              }}
-              aria-label="Volume"
-            />
-          </div>
-          <div className="player-controls__actions">
-            <button
-              type="button"
-              className="btn btn--small"
-              onClick={() => setCompactMode((prev) => !prev)}
-              title="Alternar entre vídeo completo e modo só áudio"
-            >
-              {compactMode ? "Mostrar vídeo" : "Só áudio"}
-            </button>
-            <button
-              type="button"
-              className="btn btn--small"
-              onClick={handleResync}
-              title="Sincronizar com o tempo exato da sala"
-            >
-              Sincronizar
-            </button>
-          </div>
-        </div>
+    <div
+      className={`player${justChanged ? " player--flash" : ""}${
+        compactMode && currentTrack ? " player--compact" : ""
+      }`}
+    >
+      <div className="player__frame" ref={containerRef} />
+      {!currentTrack && (
+        <div className="player__placeholder">Aguardando o DJ escolher uma música…</div>
+      )}
+      {currentTrack && needsUnmute && (
+        <button
+          type="button"
+          className="player__unmute-overlay"
+          onClick={handleActivateSound}
+        >
+          Clique para ativar o som
+        </button>
       )}
     </div>
   );

@@ -23,7 +23,13 @@ export default function ProgressBar({ currentTrack }) {
     return () => clearInterval(interval);
   }, [hasTrack]);
 
-  if (!currentTrack) return null;
+  if (!currentTrack) {
+    return (
+      <div className="topbar-now topbar-now--idle">
+        <span>Nenhuma música tocando</span>
+      </div>
+    );
+  }
 
   const duration = currentTrack.duration;
   const rawElapsed = Math.max(0, (now - currentTrack.startedAt) / 1000);
@@ -32,28 +38,30 @@ export default function ProgressBar({ currentTrack }) {
   const djColor = nameToColor(currentTrack.djName);
 
   return (
-    <div className="now-playing">
-      <div className="now-playing__row">
-        <div className="now-playing__meta">
-          <Equalizer />
-          <strong className="now-playing__title">{currentTrack.title}</strong>
-          <span className="now-playing__dj">
-            DJ <span style={{ color: djColor }}>{currentTrack.djName}</span>
-          </span>
-        </div>
-        <span className="now-playing__time">
+    <>
+      <div className="topbar-now">
+        <Equalizer />
+        <strong className="topbar-now__title" title={currentTrack.title}>
+          {currentTrack.title}
+        </strong>
+        <span className="topbar-now__sep">·</span>
+        <span className="topbar-now__dj">
+          DJ <span style={{ color: djColor }}>{currentTrack.djName}</span>
+        </span>
+        <span className="topbar-now__sep">·</span>
+        <span className="topbar-now__time">
           {formatTime(elapsed)}
           {duration ? ` / ${formatTime(duration)}` : ""}
         </span>
       </div>
       {duration && (
-        <div className="progress-bar">
+        <div className="topbar-progress" aria-hidden="true">
           <div
-            className="progress-bar__fill"
+            className="topbar-progress__fill"
             style={{ width: `${percent}%`, background: djColor }}
           />
         </div>
       )}
-    </div>
+    </>
   );
 }

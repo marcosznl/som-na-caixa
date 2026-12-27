@@ -47,7 +47,7 @@ function renderMessageText(text, users) {
   );
 }
 
-export default function Chat({ messages, height, users, myId }) {
+export default function Chat({ messages, users, myId }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [replyTo, setReplyTo] = useState(null);
@@ -112,13 +112,8 @@ export default function Chat({ messages, height, users, myId }) {
     socket.emit("chat:pollVote", { messageId, optionIndex });
   }
 
-  const style = height
-    ? { height: `${height}px`, maxHeight: "none", flexGrow: 0, flexShrink: 0 }
-    : undefined;
-
   return (
-    <div className="chat" style={style}>
-      <h2>Chat</h2>
+    <div className="chat sidebar-panel">
       <div className="chat__messages" ref={listRef}>
         {messages.map((message) => {
           if (message.system) {
