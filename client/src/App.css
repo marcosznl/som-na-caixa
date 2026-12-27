@@ -2215,3 +2215,415 @@
     height: 42px;
   }
 }
+
+/* ==========================================================================
+   Layout completo estilo plug.dj (100svh sem rolagem + palco panorâmico)
+   ========================================================================== */
+.room--plugdj {
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.room__header--plugdj {
+  position: relative;
+  height: 50px;
+  padding: 0 18px;
+  gap: 16px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.room__header-center {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.topbar-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  font-size: 13px;
+  color: var(--text);
+}
+.topbar-now--idle {
+  opacity: 0.7;
+}
+.topbar-now__title {
+  color: var(--text-h);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 340px;
+}
+.topbar-now__sep {
+  opacity: 0.45;
+}
+.topbar-now__dj,
+.topbar-now__time {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.topbar-now__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: transparent;
+  pointer-events: none;
+}
+.topbar-progress__fill {
+  height: 100%;
+  transition: width 0.5s linear, background 0.4s ease;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+/* Split principal: Palco (~74%) + Sidebar direita (~340px) */
+.plugdj-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+/* Palco gigante unificado */
+.club-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #0d0d14 0%, #07070c 100%);
+  overflow: hidden;
+}
+
+.club-stage__arena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px 12px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.club-stage__backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Feixes de luz ambiente nas laterais do telão */
+.club-stage__beam {
+  position: absolute;
+  top: -40px;
+  width: 260px;
+  height: 440px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--stage-accent) 22%, transparent) 0%,
+    transparent 78%
+  );
+  filter: blur(26px);
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+}
+.club-stage__beam--left {
+  left: 6%;
+  transform: rotate(-16deg);
+}
+.club-stage__beam--right {
+  right: 6%;
+  transform: rotate(16deg);
+}
+.club-stage.is-playing .club-stage__beam {
+  opacity: 0.85;
+}
+
+.club-stage .dancefloor__grid {
+  height: 46%;
+  bottom: -18px;
+}
+
+.club-stage .dancefloor__spotlight {
+  top: 28%;
+  width: 360px;
+  height: 220px;
+}
+
+/* Telão centralizado estilo plug.dj */
+.club-stage__screen {
+  position: relative;
+  z-index: 3;
+  width: min(56%, 560px);
+  max-height: 46%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.club-stage__screen .player {
+  width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.72),
+    0 0 42px color-mix(in srgb, var(--stage-accent) 24%, transparent);
+}
+.club-stage__screen.is-compact {
+  width: min(44%, 420px);
+}
+
+/* Área da cabine + pista dentro da arena */
+.stage-floor {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+/* Gaveta sobreposta para fila pessoal e playlists */
+.stage-drawer {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  z-index: 25;
+  max-height: min(68%, 460px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  backdrop-filter: saturate(180%) blur(28px);
+  -webkit-backdrop-filter: saturate(180%) blur(28px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow), var(--highlight-top);
+  animation: drawer-up 0.2s var(--ease);
+}
+.stage-drawer--alert {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring), var(--shadow);
+}
+@keyframes drawer-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stage-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-h);
+}
+.stage-drawer__urgent {
+  color: var(--accent);
+  font-weight: 600;
+}
+.stage-drawer__body {
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stage-drawer__join-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* Barra inferior fixa (HUD clássico do plug.dj) */
+.club-hud {
+  position: relative;
+  z-index: 10;
+  min-height: 54px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--header-bg);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.club-hud__left,
+.club-hud__center,
+.club-hud__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club-hud__center {
+  flex: 1;
+  justify-content: center;
+  min-width: 180px;
+}
+.club-hud .player-controls__volume {
+  max-width: 140px;
+}
+.btn.is-active-pill {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Sidebar direita em altura total com 4 abas */
+.plugdj-sidebar {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-left: 1px solid var(--border);
+}
+
+.plugdj-sidebar__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.plugdj-sidebar__tab {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 4px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.14s var(--ease), color 0.14s var(--ease);
+}
+.plugdj-sidebar__tab:hover {
+  color: var(--text-h);
+  background: var(--surface-secondary);
+}
+.plugdj-sidebar__tab.is-active {
+  background: var(--surface-solid);
+  color: var(--text-h);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.plugdj-sidebar__content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Painéis acoplados dentro da sidebar (sem bordas/sombras duplicadas) */
+.sidebar-panel {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sidebar-panel .history__list {
+  flex: 1;
+  max-height: none;
+}
+
+.booth-sidebar {
+  gap: 12px;
+}
+.booth-sidebar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.users-panel {
+  gap: 12px;
+}
+.users-panel__list {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Responsivo: tablets e celulares voltam a empilhar confortavelmente */
+@media (max-width: 920px) {
+  .room--plugdj {
+    height: auto;
+    overflow: visible;
+  }
+  .room__header--plugdj {
+    height: auto;
+    padding: 10px 14px;
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+  }
+  .room__header-center {
+    grid-column: 1 / -1;
+    order: 3;
+    justify-content: flex-start;
+  }
+  .plugdj-layout {
+    grid-template-columns: 1fr;
+  }
+  .club-stage__arena {
+    min-height: 400px;
+    padding: 14px 12px 10px;
+  }
+  .club-stage__screen {
+    width: 100%;
+    max-height: none;
+  }
+  .plugdj-sidebar {
+    border-left: none;
+    border-top: 1px solid var(--border);
+    height: 460px;
+  }
+}

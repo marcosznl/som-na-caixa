@@ -18,8 +18,7 @@ export default function History({ history, isInBooth }) {
   }
 
   return (
-    <div className="history">
-      <h2>Já tocou aqui</h2>
+    <div className="history sidebar-panel">
       {feedback && <p className="history__error">{feedback}</p>}
       {history.length === 0 && <p className="history__empty">Ainda não tocou nada.</p>}
       <ol className="history__list">

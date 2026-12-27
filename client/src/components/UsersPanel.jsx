@@ -1,0 +1,87 @@
+import { useState } from "react";
+import { nameToColor, initialOf } from "../nameColor";
+import { socket } from "../socket";
+import { isSoundEnabled, setSoundEnabled } from "../sound";
+
+const STATUS_OPTIONS = [
+  { id: "listening", label: "Ouvindo" },
+  { id: "vibing", label: "Na pista" },
+  { id: "afk", label: "AFK" },
+];
+const STATUS_MAP = Object.fromEntries(STATUS_OPTIONS.map((s) => [s.id, s]));
+
+export default function UsersPanel({ users, booth, currentDjId, hostId, myId }) {
+  const [soundOn, setSoundOn] = useState(isSoundEnabled);
+  const boothIds = new Set(booth.map((u) => u.id));
+  const me = users.find((u) => u.id === myId);
+  const myStatus = me?.status || "listening";
+
+  function handleStatusChange(nextStatus) {
+    socket.emit("user:setStatus", nextStatus);
+  }
+
+  function handleToggleSound() {
+    const next = !soundOn;
+    setSoundOn(next);
+    setSoundEnabled(next);
+  }
+
+  return (
+    <div className="sidebar-panel users-panel">
+      <div className="users-popover__section">
+        <div className="users-popover__title">Seu status</div>
+        <div className="users-popover__statuses">
+          {STATUS_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`users-popover__status-btn${myStatus === opt.id ? " is-active" : ""}`}
+              onClick={() => handleStatusChange(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="users-popover__sound-btn"
+          onClick={handleToggleSound}
+        >
+          {soundOn ? "Alertas sonoros: Ligados" : "Alertas sonoros: Desligados"}
+        </button>
+      </div>
+
+      <ul className="users-popover__list users-panel__list">
+        {users.map((user) => {
+          const color = nameToColor(user.name);
+          const isDj = user.id === currentDjId;
+          const isHost = user.id === hostId;
+          const inBooth = boothIds.has(user.id);
+          const st = STATUS_MAP[user.status] || STATUS_MAP.listening;
+          return (
+            <li key={user.id} className="users-popover__item">
+              <span className="users-popover__avatar" style={{ background: color }}>
+                {initialOf(user.name)}
+              </span>
+              <div className="users-popover__meta">
+                <span className="users-popover__name" style={{ color }}>
+                  {user.name}
+                  {user.id === myId ? " (você)" : ""}
+                </span>
+                <span className="users-popover__status-label">
+                  {st.label}
+                  {isHost ? " · Anfitrião" : ""}
+                </span>
+              </div>
+              {isDj ? (
+                <span className="users-popover__badge users-popover__badge--dj">DJ</span>
+              ) : inBooth ? (
+                <span className="users-popover__badge">Fila</span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

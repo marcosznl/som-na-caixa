@@ -30,7 +30,6 @@ function GhostSvg({ color, mood, isDj, isCheer }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Bracinhos */}
       <ellipse
         className={`ghost__arm ghost__arm--left${isCheer ? " is-raised" : ""}`}
         cx="11"
@@ -50,16 +49,13 @@ function GhostSvg({ color, mood, isDj, isCheer }) {
         fill={color}
       />
 
-      {/* Corpo do fantasminha */}
       <path
         d="M14 34C14 20.5 22 12 32 12C42 12 50 20.5 50 34V57.5C50 59.5 47.7 60.6 46.1 59.3L43 56.8C41.8 55.8 40.1 55.8 38.9 56.8L35.2 59.8C33.4 61.2 30.6 61.2 28.8 59.8L25.1 56.8C23.9 55.8 22.2 55.8 21 56.8L17.9 59.3C16.3 60.6 14 59.5 14 57.5V34Z"
         fill={color}
       />
 
-      {/* Brilho suave no topo do corpo */}
       <ellipse cx="26" cy="23" rx="6" ry="3.5" transform="rotate(-24 26 23)" fill="rgba(255,255,255,0.28)" />
 
-      {/* Fone de ouvido para o DJ */}
       {isDj && (
         <g className="ghost__headphones">
           <path
@@ -73,7 +69,6 @@ function GhostSvg({ color, mood, isDj, isCheer }) {
         </g>
       )}
 
-      {/* Olhos / expressão */}
       {mood === "happy" ? (
         <g stroke="#141418" strokeWidth="2.6" strokeLinecap="round">
           <path d="M22.5 34.5C23.8 31.8 26.7 31.8 28 34.5" />
@@ -104,11 +99,8 @@ function GhostSvg({ color, mood, isDj, isCheer }) {
 }
 
 export default function Dancefloor({ users, currentDjId, currentTrack, chatHistory, myId }) {
-  const [collapsed, setCollapsed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
-  // Atualiza o relógio apenas quando existem mensagens recentes para apagar o
-  // balãozinho de fala depois de alguns segundos.
   const latestMessageAt = chatHistory.length > 0 ? chatHistory[chatHistory.length - 1].at : 0;
   useEffect(() => {
     if (!latestMessageAt) return;
@@ -118,7 +110,6 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
     return () => clearTimeout(timer);
   }, [latestMessageAt, now]);
 
-  // Última mensagem recente de cada pessoa (balãozinho de fala sobre o fantasminha).
   const recentBubbles = useMemo(() => {
     const map = new Map();
     for (let i = chatHistory.length - 1; i >= 0; i -= 1) {
@@ -138,11 +129,9 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
   const dislikedSet = useMemo(() => new Set(currentTrack?.down || []), [currentTrack]);
   const isPlaying = Boolean(currentTrack);
 
-  // Separa os ouvintes na pista (todos exceto o DJ que está na cabine).
   const { rows, overflowCount } = useMemo(() => {
     const floorUsers = users.filter((u) => u.id !== currentDjId);
 
-    // Prioriza mostrar você, quem falou agora, quem curtiu e quem está na pista.
     const sorted = [...floorUsers].sort((a, b) => {
       const score = (u) => {
         if (u.id === myId) return 4;
@@ -157,7 +146,6 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
     const visible = sorted.slice(0, MAX_VISIBLE_FLOOR);
     const overflow = Math.max(0, floorUsers.length - visible.length);
 
-    // Organiza em 1, 2 ou 3 fileiras de profundidade conforme a lotação.
     let splitRows = [];
     if (visible.length <= 6) {
       splitRows = [visible];
@@ -175,8 +163,6 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
 
     return { rows: splitRows, overflowCount: overflow };
   }, [users, currentDjId, myId, recentBubbles, likedSet]);
-
-  const djColor = currentDj ? nameToColor(currentDj.name) : "var(--accent)";
 
   function renderGhost(user, { isDj = false } = {}) {
     const color = nameToColor(user.name);
@@ -224,60 +210,37 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
   }
 
   return (
-    <div
-      className={`dancefloor${collapsed ? " is-collapsed" : ""}${isPlaying ? " is-playing" : ""}`}
-      style={{ "--stage-accent": djColor }}
-    >
-      <div className="dancefloor__topbar">
-        <span className="dancefloor__label">Pista</span>
-        <button
-          type="button"
-          className="dancefloor__toggle"
-          onClick={() => setCollapsed((prev) => !prev)}
-        >
-          {collapsed ? "Mostrar pista" : "Recolher"}
-        </button>
+    <div className={`stage-floor${isPlaying ? " is-playing" : ""}`}>
+      <div className="dancefloor__booth">
+        {currentDj ? (
+          renderGhost(currentDj, { isDj: true })
+        ) : (
+          <div className="dancefloor__booth-empty">Cabine livre</div>
+        )}
+        <div className="dancefloor__deck" aria-hidden="true">
+          <span className="dancefloor__deck-wheel" />
+          <span className="dancefloor__deck-bars">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="dancefloor__deck-wheel" />
+        </div>
       </div>
 
-      {!collapsed && (
-        <div className="dancefloor__scene">
-          <div className="dancefloor__grid" aria-hidden="true" />
-          <div className="dancefloor__spotlight" aria-hidden="true" />
-
-          {/* Cabine do DJ no centro elevado */}
-          <div className="dancefloor__booth">
-            {currentDj ? (
-              renderGhost(currentDj, { isDj: true })
-            ) : (
-              <div className="dancefloor__booth-empty">Cabine livre</div>
-            )}
-            <div className="dancefloor__deck" aria-hidden="true">
-              <span className="dancefloor__deck-wheel" />
-              <span className="dancefloor__deck-bars">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="dancefloor__deck-wheel" />
-            </div>
+      <div className={`dancefloor__crowd dancefloor__crowd--rows-${rows.length}`}>
+        {rows.map((row, rowIdx) => (
+          <div
+            key={rowIdx}
+            className={`dancefloor__row dancefloor__row--depth-${rows.length - 1 - rowIdx}`}
+          >
+            {row.map((user) => renderGhost(user))}
           </div>
+        ))}
+      </div>
 
-          {/* Pista com até 3 fileiras de profundidade */}
-          <div className={`dancefloor__crowd dancefloor__crowd--rows-${rows.length}`}>
-            {rows.map((row, rowIdx) => (
-              <div
-                key={rowIdx}
-                className={`dancefloor__row dancefloor__row--depth-${rows.length - 1 - rowIdx}`}
-              >
-                {row.map((user) => renderGhost(user))}
-              </div>
-            ))}
-          </div>
-
-          {overflowCount > 0 && (
-            <span className="dancefloor__overflow">+{overflowCount} na pista</span>
-          )}
-        </div>
+      {overflowCount > 0 && (
+        <span className="dancefloor__overflow">+{overflowCount} na pista</span>
       )}
     </div>
   );
