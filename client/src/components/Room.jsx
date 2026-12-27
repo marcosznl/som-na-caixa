@@ -5,7 +5,6 @@ import Chat from "./Chat";
 import History from "./History";
 import ThemeToggle from "./ThemeToggle";
 import ProgressBar from "./ProgressBar";
-import IconPicker from "./IconPicker";
 import VoteBar from "./VoteBar";
 import InviteButton from "./InviteButton";
 import UsersPopover from "./UsersPopover";
@@ -27,7 +26,6 @@ export default function Room({ roomState, myId, onLeave }) {
   } = roomState;
   const isCurrentDj = currentDjId === myId;
   const isInBooth = booth.some((user) => user.id === myId);
-  const me = users.find((user) => user.id === myId);
   const needsFirstSong = isCurrentDj && !currentTrack && myQueue.length === 0;
 
   // Mede todo o bloco superior (player + barra de progresso + votos) para que
@@ -94,7 +92,6 @@ export default function Room({ roomState, myId, onLeave }) {
             hostId={hostId}
             myId={myId}
           />
-          <IconPicker currentIcon={me?.icon} />
           <ThemeToggle />
         </div>
       </header>
@@ -124,9 +121,9 @@ export default function Room({ roomState, myId, onLeave }) {
                       >
                         <span
                           className="vibing-bar__avatar"
-                          style={{ background: user.icon ? "var(--surface-secondary)" : color }}
+                          style={{ background: color }}
                         >
-                          {user.icon || initialOf(user.name)}
+                          {initialOf(user.name)}
                         </span>
                         <span className="vibing-bar__name" style={{ color }}>
                           {user.name}

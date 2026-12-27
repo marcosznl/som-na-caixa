@@ -137,7 +137,6 @@ export default function Chat({ messages, height, users, myId }) {
           }
 
           const color = nameToColor(message.author);
-          const icon = users?.find((user) => user.id === message.authorId)?.icon;
           const isMentioned = message.authorId !== myId && mentionsMe(message.text, myName);
           const reactionEntries = Object.entries(message.reactions || {}).filter(
             ([, list]) => list.length > 0
@@ -148,8 +147,8 @@ export default function Chat({ messages, height, users, myId }) {
               key={message.id}
               className={`chat__message${isMentioned ? " chat__message--mentioned" : ""}`}
             >
-              <span className="chat__avatar" style={{ background: icon ? "transparent" : color }}>
-                {icon || initialOf(message.author)}
+              <span className="chat__avatar" style={{ background: color }}>
+                {initialOf(message.author)}
               </span>
               <span className="chat__bubble" style={{ "--msg-color": color }}>
                 <span className="chat__time chat__time--corner">{formatTime(message.at)}</span>
@@ -254,7 +253,9 @@ export default function Chat({ messages, height, users, myId }) {
               className="chat__mention-item"
               onClick={() => insertMention(user.name)}
             >
-              <span>{user.icon || initialOf(user.name)}</span>
+              <span className="chat__mention-avatar" style={{ background: nameToColor(user.name) }}>
+                {initialOf(user.name)}
+              </span>
               <span style={{ color: nameToColor(user.name) }}>{user.name}</span>
             </button>
           ))}

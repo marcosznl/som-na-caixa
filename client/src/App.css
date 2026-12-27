@@ -1587,6 +1587,18 @@
 .chat__mention-item:hover {
   background: var(--surface-secondary);
 }
+.chat__mention-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
 
 .chat__reply-bar {
   display: flex;

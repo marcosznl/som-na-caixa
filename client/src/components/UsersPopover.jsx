@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { nameToColor } from "../nameColor";
+import { nameToColor, initialOf } from "../nameColor";
 import { socket } from "../socket";
 import { isSoundEnabled, setSoundEnabled } from "../sound";
 
@@ -99,9 +99,9 @@ export default function UsersPopover({ users, booth, currentDjId, hostId, myId }
                 <li key={user.id} className="users-popover__item">
                   <span
                     className="users-popover__avatar"
-                    style={{ background: user.icon ? "var(--surface-secondary)" : color }}
+                    style={{ background: color }}
                   >
-                    {user.icon || user.name.slice(0, 1).toUpperCase()}
+                    {initialOf(user.name)}
                   </span>
                   <div className="users-popover__meta">
                     <span className="users-popover__name" style={{ color }}>
