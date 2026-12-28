@@ -11,7 +11,8 @@ const DANCE_STYLES = [
 ];
 
 const MAX_VISIBLE_FLOOR = 18;
-const BUBBLE_TTL_MS = 5500;
+const BUBBLE_TTL_MS = 10000;
+const BUBBLE_MAX_CHARS = 90;
 
 function hashString(str) {
   let hash = 0;
@@ -38,7 +39,15 @@ const DJ_HAND_LEFT =
 const DJ_HAND_RIGHT =
   "M 76 79 C 80.5 82.5, 79.5 91.5, 71.5 94.2 C 65.5 96, 61 91, 63.5 85 C 65.5 80.5, 71.5 76.5, 76 79 Z";
 
-function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
+export function GhostSvg({
+  idKey,
+  color,
+  mood = "normal",
+  isDj = false,
+  isCheer = false,
+  poseVariant = 0,
+  style = "classic",
+}) {
   const clipId = `ghost-clip-${idKey}`;
   const gradHighlightId = `ghost-hi-${idKey}`;
   const gradBottomId = `ghost-bot-${idKey}`;
@@ -46,6 +55,7 @@ function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
   const gradFloorId = `ghost-floor-${idKey}`;
   const gradHpBandId = `ghost-hp-band-${idKey}`;
   const gradHpCupId = `ghost-hp-cup-${idKey}`;
+  const gradGoldId = `ghost-gold-${idKey}`;
 
   // Varied poses matching reference image (left raised, right raised, both raised, or arms out)
   const effectivePose = isCheer && poseVariant === 3 ? 2 : poseVariant;
@@ -150,6 +160,15 @@ function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
             </linearGradient>
           </>
         )}
+
+        {/* Warm gold gradient for crown and star accessories */}
+        {(style === "crown" || style === "star") && (
+          <linearGradient id={gradGoldId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#fff3a8" />
+            <stop offset="50%" stopColor="#fbbf24" />
+            <stop offset="100%" stopColor="#d97706" />
+          </linearGradient>
+        )}
       </defs>
 
       {/* Soft colored floor glow underneath crowd ghosts */}
@@ -233,6 +252,131 @@ function GhostSvg({ idKey, color, mood, isDj, isCheer, poseVariant }) {
           <ellipse cx="55.5" cy={eyeY} rx="3.1" ry="5.5" fill="#171524" />
         </g>
       )}
+
+      {/* Minimalist matte-3D vector accessories */}
+      {style === "shades" && (
+        <g className="ghost__accessory ghost__accessory--shades">
+          <rect
+            x="30.5"
+            y={eyeY - 5.5}
+            width="15.5"
+            height="10.8"
+            rx="4"
+            fill="#141320"
+            stroke="#32344a"
+            strokeWidth="1.2"
+          />
+          <rect
+            x="50"
+            y={eyeY - 5.5}
+            width="15.5"
+            height="10.8"
+            rx="4"
+            fill="#141320"
+            stroke="#32344a"
+            strokeWidth="1.2"
+          />
+          <path
+            d={`M 45.8 ${eyeY - 1.4} Q 48 ${eyeY - 3.2} 50.2 ${eyeY - 1.4}`}
+            stroke="#32344a"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <path
+            d={`M 33.5 ${eyeY - 3} L 38 ${eyeY - 3} L 35 ${eyeY + 2.2} L 33 ${eyeY + 2.2} Z`}
+            fill="#ffffff"
+            opacity="0.22"
+          />
+          <path
+            d={`M 53 ${eyeY - 3} L 57.5 ${eyeY - 3} L 54.5 ${eyeY + 2.2} L 52.5 ${eyeY + 2.2} Z`}
+            fill="#ffffff"
+            opacity="0.22"
+          />
+        </g>
+      )}
+
+      {style === "cap" && (
+        <g
+          className="ghost__accessory ghost__accessory--cap"
+          transform={isDj ? "translate(0, 11)" : undefined}
+        >
+          <path
+            d="M 28 24 C 29 12, 37 8, 48 8 C 59 8, 67 12, 68 24 Z"
+            fill="#1e2030"
+          />
+          <path
+            d="M 32 18 C 35 12, 41 10, 48 10 C 55 10, 61 12, 64 18"
+            stroke="#ffffff"
+            strokeOpacity="0.16"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 26 23.5 C 36 20, 56 20, 74 24.5 C 76 25, 75.5 27.8, 72 28 C 58 26.5, 40 26.5, 26.5 26 C 25 25.8, 25 24, 26 23.5 Z"
+            fill="#2c2f45"
+          />
+          <circle cx="48" cy="8.2" r="2.1" fill="#3a3e59" />
+        </g>
+      )}
+
+      {style === "crown" && (
+        <g
+          className="ghost__accessory ghost__accessory--crown"
+          transform={isDj ? "translate(0, 5)" : undefined}
+        >
+          <path
+            d="M 36 16 L 38 7.5 L 43.5 12 L 48 5 L 52.5 12 L 58 7.5 L 60 16 C 54 17.5, 42 17.5, 36 16 Z"
+            fill={`url(#${gradGoldId})`}
+            stroke="#b45309"
+            strokeWidth="0.9"
+            strokeLinejoin="round"
+          />
+          <circle cx="38" cy="7" r="1.4" fill="#fff7cc" />
+          <circle cx="48" cy="4.6" r="1.6" fill="#fff7cc" />
+          <circle cx="58" cy="7" r="1.4" fill="#fff7cc" />
+        </g>
+      )}
+
+      {style === "star" && (
+        <g
+          className="ghost__accessory ghost__accessory--star"
+          transform={`translate(60, ${isDj ? 34 : 23})`}
+        >
+          <path
+            d="M 0 -7.5 L 2 -2.2 L 7.5 -2.2 L 3.1 1.1 L 4.7 6.5 L 0 3.2 L -4.7 6.5 L -3.1 1.1 L -7.5 -2.2 L -2 -2.2 Z"
+            fill="#000000"
+            opacity="0.18"
+            transform="translate(0, 1.2)"
+          />
+          <path
+            d="M 0 -7.5 L 2 -2.2 L 7.5 -2.2 L 3.1 1.1 L 4.7 6.5 L 0 3.2 L -4.7 6.5 L -3.1 1.1 L -7.5 -2.2 L -2 -2.2 Z"
+            fill={`url(#${gradGoldId})`}
+            stroke="#ffffff"
+            strokeOpacity="0.45"
+            strokeWidth="0.7"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
+
+      {style === "bowtie" && (
+        <g
+          className="ghost__accessory ghost__accessory--bowtie"
+          transform={`translate(48, ${isDj ? 69.5 : 55.5})`}
+        >
+          <path
+            d="M -11 -4.8 L -1.5 -1 L -1.5 1 L -11 4.8 C -12.6 5.2, -13.5 3.6, -13.5 0 C -13.5 -3.6, -12.6 -5.2, -11 -4.8 Z"
+            fill="#1b1929"
+          />
+          <path
+            d="M 11 -4.8 L 1.5 -1 L 1.5 1 L 11 4.8 C 12.6 5.2, 13.5 3.6, 13.5 0 C 13.5 -3.6, 12.6 -5.2, 11 -4.8 Z"
+            fill="#1b1929"
+          />
+          <rect x="-3" y="-3.2" width="6" height="6.4" rx="2.4" fill="#2c2942" />
+          <ellipse cx="-7" cy="-1.4" rx="2.8" ry="1" fill="#ffffff" opacity="0.2" />
+          <ellipse cx="7" cy="-1.4" rx="2.8" ry="1" fill="#ffffff" opacity="0.2" />
+        </g>
+      )}
     </svg>
   );
 }
@@ -262,14 +406,28 @@ function splitStaggeredRows(visible) {
 export default function Dancefloor({ users, currentDjId, currentTrack, chatHistory, myId }) {
   const [now, setNow] = useState(() => Date.now());
 
-  const latestMessageAt = chatHistory.length > 0 ? chatHistory[chatHistory.length - 1].at : 0;
+  const nextExpiryAt = useMemo(() => {
+    let earliest = 0;
+    for (let i = chatHistory.length - 1; i >= 0; i -= 1) {
+      const msg = chatHistory[i];
+      if (msg.system || !msg.authorId) continue;
+      const exp = msg.at + BUBBLE_TTL_MS;
+      if (exp <= now) break;
+      earliest = earliest === 0 ? exp : Math.min(earliest, exp);
+    }
+    return earliest;
+  }, [chatHistory, now]);
+
   useEffect(() => {
-    if (!latestMessageAt) return;
-    const remaining = latestMessageAt + BUBBLE_TTL_MS - Date.now();
-    if (remaining <= 0) return;
+    if (!nextExpiryAt) return;
+    const remaining = nextExpiryAt - Date.now();
+    if (remaining <= 0) {
+      const timer = setTimeout(() => setNow(Date.now()), 0);
+      return () => clearTimeout(timer);
+    }
     const timer = setTimeout(() => setNow(Date.now()), remaining + 80);
     return () => clearTimeout(timer);
-  }, [latestMessageAt, now]);
+  }, [nextExpiryAt]);
 
   const recentBubbles = useMemo(() => {
     const map = new Map();
@@ -279,13 +437,19 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
       if (now - msg.at > BUBBLE_TTL_MS) break;
       if (!map.has(msg.authorId)) {
         const snippet = msg.poll ? msg.poll.question : msg.text;
-        map.set(msg.authorId, snippet.length > 36 ? `${snippet.slice(0, 35)}…` : snippet);
+        map.set(
+          msg.authorId,
+          snippet.length > BUBBLE_MAX_CHARS
+            ? `${snippet.slice(0, BUBBLE_MAX_CHARS - 1)}…`
+            : snippet
+        );
       }
     }
     return map;
   }, [chatHistory, now]);
 
   const currentDj = users.find((u) => u.id === currentDjId) || null;
+  const djBubble = currentDj ? recentBubbles.get(currentDj.id) : null;
   const likedSet = useMemo(() => new Set(currentTrack?.up || []), [currentTrack]);
   const dislikedSet = useMemo(() => new Set(currentTrack?.down || []), [currentTrack]);
   const isPlaying = Boolean(currentTrack);
@@ -311,9 +475,17 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
   }, [users, currentDjId, myId, recentBubbles, likedSet]);
 
   function renderGhost(user, { isDj = false, slotIdx = 0, rowIdx = 0 } = {}) {
-    const color = nameToColor(user.name);
     const hash = hashString(user.name);
-    const danceClass = DANCE_STYLES[hash % DANCE_STYLES.length];
+    const customGhost = user.ghost || null;
+    const color =
+      customGhost?.color && customGhost.color !== "auto"
+        ? customGhost.color
+        : nameToColor(user.name);
+    const danceClass =
+      customGhost?.dance && customGhost.dance !== "auto"
+        ? customGhost.dance
+        : DANCE_STYLES[hash % DANCE_STYLES.length];
+    const ghostStyle = customGhost?.style || "classic";
     const delaySec = ((hash % 12) * 0.17).toFixed(2);
     const durationSec = (1.15 + (hash % 5) * 0.16).toFixed(2);
 
@@ -356,7 +528,7 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
           ...(staggerY ? { transform: `translateY(${staggerY}px)` } : null),
         }}
       >
-        {bubble && <div className="ghost__bubble">{bubble}</div>}
+        {!isDj && bubble && <div className="ghost__bubble">{bubble}</div>}
         <div className={`ghost__body ${bodyAnimClass}`}>
           <GhostSvg
             idKey={`${isDj ? "dj" : "fl"}-${user.id.replace(/[^a-zA-Z0-9]/g, "")}`}
@@ -365,6 +537,7 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
             isDj={isDj}
             isCheer={isCheer}
             poseVariant={hash % 4}
+            style={ghostStyle}
           />
         </div>
         {!isDj && <span className="ghost__shadow" />}
@@ -382,6 +555,7 @@ export default function Dancefloor({ users, currentDjId, currentTrack, chatHisto
       <div className="stage-canvas__dj">
         {currentDj && renderGhost(currentDj, { isDj: true })}
       </div>
+      {djBubble && <div className="stage-canvas__dj-bubble">{djBubble}</div>}
 
       {/* Pista de fantasminhas dançando sobre o piso 3D */}
       <div className={`stage-canvas__crowd${isPlaying ? " is-playing" : ""}`}>

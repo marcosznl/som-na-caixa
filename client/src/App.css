@@ -1921,23 +1921,36 @@
 }
 
 /* Balãozinho de fala do chat sobre o fantasminha */
+.ghost:has(.ghost__bubble) {
+  z-index: 20;
+}
+.dancefloor__row:has(.ghost__bubble) {
+  position: relative;
+  z-index: 20;
+}
 .ghost__bubble {
   position: absolute;
   bottom: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
-  z-index: 12;
-  max-width: 165px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: rgba(34, 36, 46, 0.92);
+  z-index: 20;
+  min-width: 84px;
+  max-width: 220px;
+  width: max-content;
+  padding: 5px 11px;
+  border-radius: 11px;
+  background: rgba(34, 36, 46, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f5f5f7;
   font-size: 11.5px;
-  line-height: 1.3;
-  white-space: nowrap;
+  line-height: 1.32;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: center;
+  word-break: break-word;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   pointer-events: none;
   animation: ghost-bubble-in 0.22s var(--ease);
@@ -1950,6 +1963,44 @@
   to {
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* Balãozinho de fala do DJ posicionado à direita do DJ, abaixo da moldura do telão */
+.stage-canvas__dj-bubble {
+  position: absolute;
+  left: calc(50% + 5cqw);
+  bottom: 47.5%;
+  z-index: 18;
+  min-width: 84px;
+  max-width: min(220px, 24cqw);
+  width: max-content;
+  padding: 6px 12px;
+  border-radius: 12px 12px 12px 3px;
+  background: rgba(34, 36, 46, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f5f5f7;
+  font-size: 11.5px;
+  line-height: 1.32;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: left;
+  word-break: break-word;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+  animation: dj-bubble-in 0.22s var(--ease);
+}
+@keyframes dj-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -2101,6 +2152,16 @@
 .room__header--plugdj .room__header-right .btn--small:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.2);
+}
+.room__ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.room__header--plugdj .room__header-right .room__ghost-btn.is-active-pill {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: #e9d5ff;
 }
 
 .room__header-center {
@@ -2721,10 +2782,128 @@
 
 .users-panel {
   gap: 12px;
+  overflow-y: auto;
 }
 .users-panel__list {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  min-height: 120px;
+}
+
+/* Seletor "Meu fantasminha" dentro da aba Pessoas */
+.ghost-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.ghost-picker__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ghost-picker__preview {
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    color-mix(in srgb, var(--preview-color, #a78bfa) 22%, rgba(255, 255, 255, 0.04)),
+    rgba(10, 11, 18, 0.78) 78%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ghost-picker__preview-body {
+  width: 52px;
+  height: 52px;
+  --dance-delay: 0s;
+  --dance-duration: 1.3s;
+}
+.ghost-picker__intro {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ghost-picker__subtitle {
+  font-size: 11.5px;
+  color: #98989d;
+  line-height: 1.3;
+}
+.ghost-picker__group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ghost-picker__label {
+  font-size: 10.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8e8e93;
+}
+.ghost-picker__swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.ghost-picker__swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease), box-shadow 0.14s var(--ease);
+}
+.ghost-picker__swatch:hover {
+  transform: scale(1.12);
+}
+.ghost-picker__swatch--auto {
+  background: conic-gradient(#5ce0a8, #5ec2ff, #a78bfa, #e879c6, #ff6b6b, #fbbf24, #5ce0a8);
+}
+.ghost-picker__swatch.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #141519, 0 0 0 3.5px #f5f5f7;
+  transform: scale(1.08);
+}
+.ghost-picker__pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ghost-picker__pill {
+  padding: 5px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d1d1d6;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.14s var(--ease), border-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+.ghost-picker__pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+}
+.ghost-picker__pill.is-active {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+  color: #e9d5ff;
 }
 
 @media (max-width: 1200px) {
