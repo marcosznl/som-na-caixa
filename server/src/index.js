@@ -12,6 +12,7 @@ import {
   removeUser,
   setUserIcon,
   setUserStatus,
+  setUserGhost,
   joinBooth,
   leaveBooth,
   advanceQueue,
@@ -68,6 +69,26 @@ const AVAILABLE_ICONS = [
 ];
 function isValidIcon(icon) {
   return AVAILABLE_ICONS.includes(icon);
+}
+
+const GHOST_COLORS = [
+  "auto", "#5ce0a8", "#ff6b6b", "#5ec2ff", "#a78bfa",
+  "#e879c6", "#fbbf24", "#38e8d4", "#ff9e6d",
+];
+const GHOST_STYLES = ["classic", "shades", "cap", "crown", "star", "bowtie"];
+const GHOST_DANCES = [
+  "auto", "dance-hop", "dance-sway", "dance-spin",
+  "dance-bass", "dance-cheer", "dance-float",
+];
+const DEFAULT_GHOST = { color: "auto", style: "classic", dance: "auto" };
+
+function sanitizeGhost(raw) {
+  if (!raw || typeof raw !== "object") return { ...DEFAULT_GHOST };
+  return {
+    color: GHOST_COLORS.includes(raw.color) ? raw.color : DEFAULT_GHOST.color,
+    style: GHOST_STYLES.includes(raw.style) ? raw.style : DEFAULT_GHOST.style,
+    dance: GHOST_DANCES.includes(raw.dance) ? raw.dance : DEFAULT_GHOST.dance,
+  };
 }
 
 const app = express();
@@ -337,7 +358,7 @@ function enterRoom(socket, room) {
   leaveCurrentRoom(socket.id);
   socket.leave(LOBBY_CHANNEL);
   socketRooms.set(socket.id, room.id);
-  addUser(room.state, socket.id, socket.data.name, socket.data.icon);
+  addUser(room.state, socket.id, socket.data.name, socket.data.icon, socket.data.ghost);
   // O aviso de entrada vai pra quem já estava na sala; quem entrou recebe
   // ele junto com o resto do chat no snapshot.
   postSystem(room, "join", `${socket.data.name} entrou na sala.`);
@@ -402,11 +423,12 @@ io.on("connection", (socket) => {
     }
   }
 
-  // Nome e ícone vão junto com o pedido de criar ou entrar numa sala, já que
+  // Nome, ícone e fantasminha vão junto com o pedido de criar ou entrar numa sala, já que
   // a escolha do nome fica na mesma página da lista.
-  function setIdentity(name, icon) {
+  function setIdentity(name, icon, ghost) {
     socket.data.name = name;
     socket.data.icon = isValidIcon(icon) ? icon : null;
+    socket.data.ghost = sanitizeGhost(ghost);
   }
 
   // Sincronização de relógio: permite que o cliente calcule o deslocamento
@@ -434,7 +456,7 @@ io.on("connection", (socket) => {
     });
   });
 
-  socket.on("room:create", ({ roomName, name: rawName, icon, isPrivate } = {}, ack) => {
+  socket.on("room:create", ({ roomName, name: rawName, icon, ghost, isPrivate } = {}, ack) => {
     const name = cleanName(roomName, MAX_ROOM_NAME_LENGTH);
     const userName = cleanName(rawName, MAX_NAME_LENGTH);
     if (!userName) {
@@ -460,7 +482,7 @@ io.on("connection", (socket) => {
       ack?.({ error: TOO_FAST });
       return;
     }
-    setIdentity(userName, icon);
+    setIdentity(userName, icon, ghost);
     const room = {
       id: nanoid(8),
       name,
@@ -473,7 +495,7 @@ io.on("connection", (socket) => {
     ack?.({ roomId: room.id });
   });
 
-  socket.on("room:join", ({ roomId, name: rawName, icon } = {}, ack) => {
+  socket.on("room:join", ({ roomId, name: rawName, icon, ghost } = {}, ack) => {
     const userName = cleanName(rawName, MAX_NAME_LENGTH);
     if (!userName) {
       ack?.({ error: "Escolha um nome antes de entrar numa sala." });
@@ -496,7 +518,7 @@ io.on("connection", (socket) => {
       ack?.({ error: TOO_FAST });
       return;
     }
-    setIdentity(userName, icon);
+    setIdentity(userName, icon, ghost);
     enterRoom(socket, room);
     ack?.({ roomId: room.id });
   });
@@ -521,6 +543,16 @@ io.on("connection", (socket) => {
     if (!ALLOWED_STATUSES.includes(status) || !allow("icon")) return;
     const room = getRoomOf(socket.id);
     if (room && setUserStatus(room.state, socket.id, status)) {
+      broadcastUsers(room);
+    }
+  });
+
+  socket.on("user:setGhost", (rawGhost) => {
+    if (!allow("icon")) return;
+    const ghost = sanitizeGhost(rawGhost);
+    socket.data.ghost = ghost;
+    const room = getRoomOf(socket.id);
+    if (room && setUserGhost(room.state, socket.id, ghost)) {
       broadcastUsers(room);
     }
   });

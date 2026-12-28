@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { socket } from "./socket";
 import { syncClock } from "./clock";
 import { getStoredIcon } from "./icons";
+import { getStoredGhost } from "./storedGhost";
 import { getStoredName, storeName } from "./storedName";
 import { storeQueue } from "./storedQueue";
 import Lobby from "./components/Lobby";
@@ -185,7 +186,10 @@ export default function App() {
     setNotice("");
     const trimmedName = name.trim();
     return new Promise((resolve) => {
-      socket.emit(event, { ...payload, name: trimmedName, icon: getStoredIcon() }, (response) => {
+      socket.emit(
+        event,
+        { ...payload, name: trimmedName, icon: getStoredIcon(), ghost: getStoredGhost() },
+        (response) => {
         if (response?.error) {
           resolve(response.error);
           return;

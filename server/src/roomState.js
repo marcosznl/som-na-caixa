@@ -7,10 +7,11 @@
 const MAX_CHAT_HISTORY = 100;
 const MAX_PLAY_HISTORY = 50;
 const MAX_QUEUE_PER_USER = 20;
+const DEFAULT_GHOST = { color: "auto", style: "classic", dance: "auto" };
 
 export function createRoomState() {
   return {
-    users: new Map(), // socketId -> { id, name, icon, status, queue: [{videoId, title}] }
+    users: new Map(), // socketId -> { id, name, icon, status, ghost, queue: [{videoId, title}] }
     hostId: null, // socketId do anfitrião (quem criou a sala)
     booth: [], // array de socketId, ordem da fila de DJs
     currentDjIndex: -1, // índice em `booth` de quem está tocando agora
@@ -20,12 +21,13 @@ export function createRoomState() {
   };
 }
 
-export function addUser(state, socketId, name, icon) {
+export function addUser(state, socketId, name, icon, ghost) {
   state.users.set(socketId, {
     id: socketId,
     name,
     icon: icon || null,
     status: "listening",
+    ghost: ghost ? { ...ghost } : { ...DEFAULT_GHOST },
     queue: [],
   });
   if (!state.hostId) {
@@ -46,6 +48,13 @@ export function setUserStatus(state, socketId, status) {
   const user = state.users.get(socketId);
   if (!user) return false;
   user.status = status;
+  return true;
+}
+
+export function setUserGhost(state, socketId, ghost) {
+  const user = state.users.get(socketId);
+  if (!user) return false;
+  user.ghost = ghost ? { ...ghost } : { ...DEFAULT_GHOST };
   return true;
 }
 
@@ -296,10 +305,11 @@ export function serializeState(state) {
 }
 
 export function serializeUsers(state) {
-  return Array.from(state.users.values()).map(({ id, name, icon, status }) => ({
+  return Array.from(state.users.values()).map(({ id, name, icon, status, ghost }) => ({
     id,
     name,
     icon,
     status: status || "listening",
+    ghost: ghost || { ...DEFAULT_GHOST },
   }));
 }

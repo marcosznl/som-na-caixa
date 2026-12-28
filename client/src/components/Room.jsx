@@ -114,6 +114,17 @@ export default function Room({ roomState, myId, onLeave }) {
         </div>
 
         <div className="room__header-right">
+          <button
+            type="button"
+            className={`btn btn--small room__ghost-btn${sidebarTab === "users" ? " is-active-pill" : ""}`}
+            onClick={() => setSidebarTab("users")}
+            title="Personalizar seu fantasminha"
+          >
+            <svg className="hud-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 2.2C5.1 2.2 3.2 4.3 3.2 7.4v4.7c0 .8.8 1.2 1.4.8.5-.3 1-.3 1.4 0 .6.4 1.4.4 2 0 .6.4 1.4.4 2 0 .4-.3.9-.3 1.4 0 .6.4 1.4 0 1.4-.8V7.4c0-3.1-1.9-5.2-4.8-5.2zM6.3 7.8a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5zm3.4 0a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5z" />
+            </svg>
+            Fantasminha
+          </button>
           <InviteButton />
           <button className="btn btn--small" onClick={onLeave}>
             Trocar de sala
