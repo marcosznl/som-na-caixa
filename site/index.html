@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Som na Caixa — Ouça música junto com seus amigos</title>
+  <meta name="description" content="Salas de música para ouvir junto com os amigos. Fila de DJs, vídeos do YouTube sincronizados no mesmo segundo, votos, reações e chat. Sem cadastro e grátis." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Som na Caixa — Salas de música para ouvir junto" />
+  <meta property="og:description" content="Fila de DJs, vídeos do YouTube sincronizados no mesmo segundo, votos, reações e chat. Sem cadastro e grátis." />
+  <meta property="og:image" content="img/previa-social.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="img/icone.png" />
+  <link rel="apple-touch-icon" href="img/icone.png" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --bg-mesh: radial-gradient(920px 500px at 50% -140px, rgba(175, 82, 222, 0.14), transparent 65%);
+      --surface: rgba(255, 255, 255, 0.82);
+      --surface-solid: #ffffff;
+      --surface-secondary: rgba(118, 118, 128, 0.08);
+      --header-bg: rgba(245, 245, 247, 0.78);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.14);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      --text: #1d1d1f;
+      --text-muted: #6e6e73;
+      --accent: #af52de;
+      --accent-hover: #9f3fd0;
+      --accent-soft: rgba(175, 82, 222, 0.11);
+      --green: #34c759;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.05);
+      --radius-xl: 24px;
+      --radius-lg: 20px;
+      --max-w: 1020px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #000000;
+        --bg-mesh: radial-gradient(960px 520px at 50% -140px, rgba(191, 90, 242, 0.2), transparent 65%);
+        --surface: rgba(28, 28, 30, 0.78);
+        --surface-solid: #1c1c1e;
+        --surface-secondary: rgba(118, 118, 128, 0.2);
+        --header-bg: rgba(18, 18, 20, 0.74);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        --text: #f5f5f7;
+        --text-muted: #98989d;
+        --accent: #bf5af2;
+        --accent-hover: #cf76ff;
+        --accent-soft: rgba(191, 90, 242, 0.16);
+        --green: #30d158;
+        --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #000000;
+      --bg-mesh: radial-gradient(960px 520px at 50% -140px, rgba(191, 90, 242, 0.2), transparent 65%);
+      --surface: rgba(28, 28, 30, 0.78);
+      --surface-solid: #1c1c1e;
+      --surface-secondary: rgba(118, 118, 128, 0.2);
+      --header-bg: rgba(18, 18, 20, 0.74);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      --text: #f5f5f7;
+      --text-muted: #98989d;
+      --accent: #bf5af2;
+      --accent-hover: #cf76ff;
+      --accent-soft: rgba(191, 90, 242, 0.16);
+      --green: #30d158;
+      --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 32px 84px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+      background: var(--bg-mesh), var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.55;
+      letter-spacing: -0.008em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .theme-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-secondary);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: transform 0.14s var(--ease), background 0.14s var(--ease);
+    }
+    .theme-btn:hover { transform: scale(1.06); }
+
+    .nav-cta {
+      padding: 7px 15px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff !important;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background 0.15s var(--ease), transform 0.12s var(--ease);
+    }
+    .nav-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .hero {
+      padding: 80px 0 52px;
+      text-align: center;
+    }
+
+    .hero-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      box-shadow: 0 18px 46px rgba(175, 82, 222, 0.34);
+      margin-bottom: 24px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.65);
+    }
+
+    h1 {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      font-size: clamp(2.3rem, 5.2vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.036em;
+      line-height: 1.06;
+      max-width: 780px;
+      margin: 0 auto 18px;
+    }
+
+    .hero p.lead {
+      font-size: clamp(1.04rem, 1.9vw, 1.24rem);
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+      font-weight: 400;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 28px rgba(175, 82, 222, 0.34);
+      transition: transform 0.14s var(--ease), background 0.14s var(--ease), box-shadow 0.14s var(--ease);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(175, 82, 222, 0.42);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.98rem;
+      transition: background 0.14s var(--ease), transform 0.14s var(--ease);
+    }
+    .btn-secondary:hover { background: var(--surface-secondary); transform: translateY(-1px); }
+
+    .meta-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 52px;
+    }
+
+    .hero-shot {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      background: var(--surface-solid);
+    }
+    .hero-shot img { display: block; width: 100%; height: auto; }
+
+    section { padding: 76px 0; }
+
+    .section-head {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto 44px;
+    }
+    .section-head h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+      font-size: clamp(1.7rem, 3.3vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 10px;
+    }
+    .section-head p { color: var(--text-muted); font-size: 1.02rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm), var(--highlight-top);
+      transition: transform 0.18s var(--ease), border-color 0.18s var(--ease);
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.03rem; font-weight: 650; margin-bottom: 6px; letter-spacing: -0.015em; }
+    .card p { font-size: 0.91rem; color: var(--text-muted); line-height: 1.52; }
+
+    /* Segmented control estilo macOS */
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface-secondary);
+      border: 1px solid var(--border);
+      margin: 0 auto 24px;
+    }
+    .tabs-wrap { text-align: center; }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s var(--ease);
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .gallery-stage {
+      background: var(--surface);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-sm), var(--highlight-top);
+    }
+    .gallery-stage img {
+      max-width: 100%;
+      max-height: 540px;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+    }
+    .gallery-caption { margin-top: 16px; color: var(--text-muted); font-size: 0.92rem; }
+
+    .how-box {
+      background: var(--surface);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-sm), var(--highlight-top);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .steps { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+    .steps li { display: flex; gap: 14px; align-items: flex-start; }
+    .step-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .steps strong { display: block; margin-bottom: 2px; font-size: 0.97rem; }
+    .steps span { color: var(--text-muted); font-size: 0.9rem; }
+
+    .callout {
+      background: var(--surface-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .callout h3 { font-size: 0.98rem; font-weight: 650; }
+    .callout p { font-size: 0.88rem; color: var(--text-muted); }
+
+    .emoji-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .emoji-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .how-box { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="img/icone.png" alt="Ícone do Som na Caixa" />
+        <span>Som na Caixa</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#recursos">Recursos</a>
+        <a href="#telas">Telas</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="https://github.com/marcosznl/som-na-caixa" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-btn" id="theme-btn" type="button" title="Alternar tema" aria-label="Alternar tema">◐</button>
+        <a href="https://som-na-caixa.onrender.com" target="_blank" rel="noopener" class="nav-cta">Abrir</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <img src="img/icone.png" alt="Ícone do Som na Caixa" class="hero-icon" />
+        <div>
+          <span class="pill">
+            <span class="dot"></span>
+            No navegador · Computador e celular · Sem cadastro · Grátis
+          </span>
+        </div>
+        <h1>Ouça música junto.<br />No mesmo segundo.</h1>
+        <p class="lead">
+          Salas abertas com fila de DJs, vídeos do YouTube sincronizados, votos, reações ao vivo e chat — sem precisar criar conta.
+        </p>
+        <div class="actions">
+          <a href="https://som-na-caixa.onrender.com" target="_blank" rel="noopener" class="btn-primary">
+            ▶︎ Abrir o Som na Caixa
+          </a>
+          <a href="https://github.com/marcosznl/som-na-caixa" target="_blank" rel="noopener" class="btn-secondary">
+            Ver no GitHub
+          </a>
+        </div>
+        <p class="meta-note">
+          Sem conta, sem e-mail e sem senha · Código aberto (MIT) · React, Node.js e Socket.IO
+        </p>
+        <div class="hero-shot">
+          <img src="img/sala-escura.png" alt="Sala do Som na Caixa com vídeo do YouTube, fila de DJs, votos e chat" />
+        </div>
+      </div>
+    </section>
+
+    <section id="recursos">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simples de entrar. Difícil de sair.</h2>
+          <p>Crie uma sala, compartilhe o convite e deixe a fila de DJs rodar.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="card-icon">🎧</div>
+            <h3>Fila de DJs</h3>
+            <p>Busque músicas no YouTube ou cole links direto na sua fila. Quando chegar sua vez, o vídeo toca para toda a sala.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">⏱</div>
+            <h3>Sincronia exata</h3>
+            <p>Todo mundo ouve no mesmo ponto, inclusive quem chega depois, com ajuste automático se a conexão oscilar.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">👍</div>
+            <h3>Votos e pular</h3>
+            <p>Curta, não curta ou vote para pular. Quando metade dos ouvintes vota, a próxima faixa entra na hora.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">💬</div>
+            <h3>Chat e reações</h3>
+            <p>Converse com cor e emoji próprios e envie reações que sobem flutuando por cima do vídeo.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🔗</div>
+            <h3>Convite em 1 clique</h3>
+            <p>Copie o link direto da sala para mandar no WhatsApp ou Discord. Funciona no desktop e no celular.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🔒</div>
+            <h3>Privacidade total</h3>
+            <p>Nada fica gravado em disco no servidor. Salas, filas e mensagens somem assim que a última pessoa sai.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="telas">
+      <div class="container">
+        <div class="section-head">
+          <h2>Por dentro das salas</h2>
+          <p>Tema claro, tema escuro e layout pensado também para o celular.</p>
+        </div>
+        <div class="tabs-wrap">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" data-img="img/sala-escura.png" data-caption="Sala no tema escuro com fila de DJs, busca no YouTube, votos, reações e chat.">Tema escuro</button>
+            <button class="tab-btn" data-img="img/sala.png" data-caption="A mesma sala no tema claro, com histórico recente e controles de voto.">Tema claro</button>
+            <button class="tab-btn" data-img="img/inicio.png" data-caption="Página inicial com seu nome, criação de sala e salas abertas no momento.">Página inicial</button>
+            <button class="tab-btn" data-img="img/celular.png" data-caption="Experiência completa no celular direto pelo navegador, sem instalar nada.">No celular</button>
+          </div>
+        </div>
+        <div class="gallery-stage">
+          <img id="gallery-img" src="img/sala-escura.png" alt="Captura de tela do Som na Caixa" />
+          <p id="gallery-caption" class="gallery-caption">Sala no tema escuro com fila de DJs, busca no YouTube, votos, reações e chat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="como-funciona">
+      <div class="container">
+        <div class="section-head">
+          <h2>Comece em segundos</h2>
+          <p>Abra no navegador, digite um nome e solte o som.</p>
+        </div>
+        <div class="how-box">
+          <ol class="steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <strong>Escolha seu nome</strong>
+                <span>Fica salvo apenas no seu navegador para as próximas visitas.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <strong>Crie ou entre numa sala</strong>
+                <span>Use "Copiar convite" para chamar a turma com um link direto.</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <strong>Monte sua fila de DJ</strong>
+                <span>Adicione até 20 músicas do YouTube, arraste para reordenar e acompanhe o histórico.</span>
+              </div>
+            </li>
+          </ol>
+
+          <div class="callout">
+            <h3>Reações ao vivo</h3>
+            <div class="emoji-bar">
+              <span class="emoji-chip">🔥 Pesada</span>
+              <span class="emoji-chip">💃 Dançando</span>
+              <span class="emoji-chip">👍 Curti</span>
+              <span class="emoji-chip">😂 Haha</span>
+              <span class="emoji-chip">❤️ Amei</span>
+            </div>
+            <p>
+              <strong>Nota:</strong> enquanto roda no plano gratuito do Render, o servidor pode levar ~1 minuto para acordar se estiver ocioso.
+            </p>
+            <a href="https://som-na-caixa.onrender.com" target="_blank" rel="noopener" class="btn-primary" style="width: 100%; justify-content: center;">
+              ▶︎ Entrar no Som na Caixa
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Som na Caixa · Licença MIT · React, Node.js e Socket.IO</span>
+      <div class="footer-links">
+        <a href="https://som-na-caixa.onrender.com" target="_blank" rel="noopener">Abrir app</a>
+        <a href="https://github.com/marcosznl/som-na-caixa" target="_blank" rel="noopener">Repositório</a>
+        <a href="https://github.com/marcosznl/som-na-caixa/issues" target="_blank" rel="noopener">Reportar problema</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const img = document.getElementById('gallery-img');
+    const caption = document.getElementById('gallery-caption');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        btn.classList.add('active');
+        img.src = btn.dataset.img;
+        caption.textContent = btn.dataset.caption;
+      });
+    });
+
+    const themeBtn = document.getElementById('theme-btn');
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.dataset.theme === 'dark' || (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.dataset.theme = isDark ? 'light' : 'dark';
+    });
+  </script>
+</body>
+</html>
